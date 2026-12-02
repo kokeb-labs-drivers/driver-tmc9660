@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file port_without_delay.cpp
  * @brief Must NOT compile: the chip's boot and reply waits need the port's DelayUs(); it is a

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_gate_driver.cpp
  * @brief GateDriverStart: latched evidence is read before it is cleared, the protection words are

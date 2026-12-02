@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_frames.cpp
  * @brief Frame encoders, CRCs, tables and the boot configuration against the datasheet's worked

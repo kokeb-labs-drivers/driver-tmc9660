@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file esp32_tmc9660_port.hpp
  * @brief ESP-IDF port for the TMC9660 driver: spi_master for the bus, GPIO for RSTN, DRV_EN and

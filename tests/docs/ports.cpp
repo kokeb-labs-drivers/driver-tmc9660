@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file ports.cpp
  * @brief The ports with every optional hook, as shown on the Porting page. Compiled, never run.

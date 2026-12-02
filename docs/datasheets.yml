@@ -25,7 +25,7 @@ documents:
     vendor: Analog Devices (Trinamic)
     title: TMC9660 Parameter Mode Reference Manual
     kind: Datasheet
-    number: n/a
+    number: "none printed"
     revision: "0"
     date: "2025-02"
     url: https://www.analog.com/en/products/tmc9660.html
@@ -36,7 +36,7 @@ documents:
     vendor: Analog Devices (Trinamic)
     title: TMC9660 Register Mode Reference Manual
     kind: Datasheet
-    number: n/a
+    number: "none printed"
     revision: "0"
     date: "2025-04"
     url: https://www.analog.com/en/products/tmc9660.html

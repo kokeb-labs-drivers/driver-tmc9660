@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_version.cpp
  * @brief The version getters follow the generated tmc9660_version.h, so they cannot drift from

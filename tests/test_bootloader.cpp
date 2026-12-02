@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_bootloader.cpp
  * @brief Bootloader mode over SPI and UART: info, configuration writes and their guards, start,

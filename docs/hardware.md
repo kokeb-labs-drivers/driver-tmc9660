@@ -252,8 +252,8 @@ never contains a vendor PDF, only the revision, date and SHA-256 of the file it 
 | Document | Revision | Get it |
 | --- | --- | --- |
 | Datasheet: TMC9660 70V Smart Gate Driver with Servo (FOC) Controller in HW and Buck Converter (Analog Devices (Trinamic) 19-101926) | 1, 2024-11 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
-| Datasheet: TMC9660 Parameter Mode Reference Manual (Analog Devices (Trinamic) n/a) | 0, 2025-02 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
-| Datasheet: TMC9660 Register Mode Reference Manual (Analog Devices (Trinamic) n/a) | 0, 2025-04 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
+| Datasheet: TMC9660 Parameter Mode Reference Manual (Analog Devices (Trinamic) none printed) | 0, 2025-02 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
+| Datasheet: TMC9660 Register Mode Reference Manual (Analog Devices (Trinamic) none printed) | 0, 2025-04 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
 | Datasheet: TMC9660 Configuration and Bootstrapping (Analog Devices (Trinamic) AN-2601) | 0, 2025-01-08 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
 
 Written against these revisions; the SHA-256 of each file is in [`docs/datasheets.yml`](datasheets.yml). Where each part

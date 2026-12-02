@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file uart_exchange_narrowed.cpp
  * @brief Must NOT compile: an Exchange hook with a narrower timeout would truncate it, so the port

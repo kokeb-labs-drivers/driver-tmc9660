@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_errors.cpp
  * @brief Every Error value is returned by some call; names, Result and Config validation.

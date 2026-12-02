@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file both_buses.cpp
  * @brief Must NOT compile: a port is on the SPI bus or on the UART, never both: the chip answers on

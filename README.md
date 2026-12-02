@@ -11,6 +11,7 @@ C++20 driver for the TMC9660 servo controller and gate driver (bootloader, param
 [![CI](https://github.com/kokeb-labs-drivers/driver-tmc9660/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kokeb-labs-drivers/driver-tmc9660/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-informational)](docs/installation.md#requirements)
+[![Hardware: H0](https://img.shields.io/badge/hardware-H0%20host%20model-lightgrey)](docs/testing.md#on-hardware)
 
 **Documentation: [`docs/`](docs/index.md)**, with the API reference built by Doxygen ([how](docs/api-reference.md)).
 The site at <https://kokeb-labs-drivers.github.io/driver-tmc9660/> opens when the repository is public.
@@ -264,8 +265,8 @@ bytes on your bus, and it does the rest.
 | Document | Revision | Get it |
 | --- | --- | --- |
 | Datasheet: TMC9660 70V Smart Gate Driver with Servo (FOC) Controller in HW and Buck Converter (Analog Devices (Trinamic) 19-101926) | 1, 2024-11 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
-| Datasheet: TMC9660 Parameter Mode Reference Manual (Analog Devices (Trinamic) n/a) | 0, 2025-02 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
-| Datasheet: TMC9660 Register Mode Reference Manual (Analog Devices (Trinamic) n/a) | 0, 2025-04 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
+| Datasheet: TMC9660 Parameter Mode Reference Manual (Analog Devices (Trinamic) none printed) | 0, 2025-02 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
+| Datasheet: TMC9660 Register Mode Reference Manual (Analog Devices (Trinamic) none printed) | 0, 2025-04 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
 | Datasheet: TMC9660 Configuration and Bootstrapping (Analog Devices (Trinamic) AN-2601) | 0, 2025-01-08 | [vendor page](https://www.analog.com/en/products/tmc9660.html) |
 
 Written against these revisions; the SHA-256 of each file is in [`docs/datasheets.yml`](docs/datasheets.yml). Where each

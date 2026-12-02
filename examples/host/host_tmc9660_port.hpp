@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file host_tmc9660_port.hpp
  * @brief The host port: the driver's bus hooks over a simulated TMC9660, so the example runs on any

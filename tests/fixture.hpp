@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file fixture.hpp
  * @brief A rig: bus state, port and driver, started in a chosen phase.

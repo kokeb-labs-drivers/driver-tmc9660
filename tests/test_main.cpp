@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_main.cpp
  * @brief Runs every registered host test; the exit code is non-zero when one fails.

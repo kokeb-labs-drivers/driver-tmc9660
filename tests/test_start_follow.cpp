@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_start_follow.cpp
  * @brief Starting the application from the bootloader (R5-1): a start write whose reply is lost,
