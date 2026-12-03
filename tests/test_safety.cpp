@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_safety.cpp
  * @brief Properties that hold across every mode and bus: resets, stop paths, nothing sent on bad

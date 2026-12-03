@@ -10,11 +10,11 @@ numbers).
   (Trinamic) 19-101926, revision 1 (2024-11). Get it from the [vendor
   page](https://www.analog.com/en/products/tmc9660.html).
   SHA-256 of the file used: `bfa29e7710b6b6a145aae98ff714342f393d8d8c4a7d14416b9e65202c07287d`.
-- **Datasheet: TMC9660 Parameter Mode Reference Manual**, Analog Devices (Trinamic) n/a, revision 0 (2025-02). Get it
-  from the [vendor page](https://www.analog.com/en/products/tmc9660.html).
+- **Datasheet: TMC9660 Parameter Mode Reference Manual**, Analog Devices (Trinamic) none printed, revision 0 (2025-02).
+  Get it from the [vendor page](https://www.analog.com/en/products/tmc9660.html).
   SHA-256 of the file used: `52f5bbc9f860c378ba9adedf76f78c22b5c1da0e643218599af3bb0abbd85a5e`.
-- **Datasheet: TMC9660 Register Mode Reference Manual**, Analog Devices (Trinamic) n/a, revision 0 (2025-04). Get it
-  from the [vendor page](https://www.analog.com/en/products/tmc9660.html).
+- **Datasheet: TMC9660 Register Mode Reference Manual**, Analog Devices (Trinamic) none printed, revision 0 (2025-04).
+  Get it from the [vendor page](https://www.analog.com/en/products/tmc9660.html).
   SHA-256 of the file used: `47d8da381b6bd8dbdcda9d941cc8affa8265d70ec361cc52f39bfb00a0c0665b`.
 - **Datasheet: TMC9660 Configuration and Bootstrapping**, Analog Devices (Trinamic) AN-2601, revision 0 (2025-01-08).
   Get it from the [vendor page](https://www.analog.com/en/products/tmc9660.html).
@@ -40,13 +40,13 @@ numbers).
 | Boot configuration list, LDO and bootstrap configuration | 19-101926: Bootloader, Configuration | p. 83 | `BootConfig`, `BootField`, `BlWriteConfig()` | [Bootloader](bootloader.md), [Safety](safety.md), [Configuration](configuration.md) |
 | RS-485 transmit enable delays | 19-101926: Bootloader, RS485 Configuration | p. 86 | `BootConfig` | [On the bus](bus.md), [Bootloader](bootloader.md) |
 | Errata (OTP_BURN workaround, SPI slave MISO) | 19-101926: Errata | p. 99 | `BlWrite32()` (OTP never written), `ReturnToBootloader()` | [Bootloader](bootloader.md), [Safety](safety.md) |
-| TMCL frames over UART and SPI | n/a: Communication Interfaces | p. 8 | `SetParam()`, `GetParam()`, `detail::TmclSpiEncode()` | [Parameter mode](parameter-mode.md) |
-| TMCL over SPI, 64-bit datagram and SPI status codes | n/a: Communication Interfaces, Serial-Peripheral Interface | p. 9 | `detail::TmclSpiEncode()`, `Config::spi_reply_retries` | [On the bus](bus.md), [Parameter mode](parameter-mode.md) |
-| Parameter table | n/a: Table 57, Full list of parameters | p. 102 | `inc/tmc9660_params.hpp`, `FindParam()` | [Parameter mode](parameter-mode.md), [Datasheet map](datasheet.md) |
-| Serial and host address for UART and RS-485 | n/a: Table 61, Full list of global parameters in bank 0 | p. 143 | `SetGlobal()`, `GetGlobal()` | [On the bus](bus.md), [Parameter mode](parameter-mode.md) |
-| Register-mode SPI and UART datagrams | n/a: Communication interfaces | p. 8 | `ReadReg()`, `WriteReg()`, `UpdateReg()` | [Register mode](register-mode.md) |
-| Register-mode 48-bit SPI datagram | n/a: Communication interfaces, SPI Interface | p. 9 | `ReadReg()`, `WriteReg()` | [On the bus](bus.md), [Register mode](register-mode.md) |
-| Register map | n/a: Register Map | p. 57 | `inc/tmc9660_registers.hpp`, `FindRegister()` | [Register mode](register-mode.md), [Datasheet map](datasheet.md) |
+| TMCL frames over UART and SPI | none printed: Communication Interfaces | p. 8 | `SetParam()`, `GetParam()`, `detail::TmclSpiEncode()` | [Parameter mode](parameter-mode.md) |
+| TMCL over SPI, 64-bit datagram and SPI status codes | none printed: Communication Interfaces, Serial-Peripheral Interface | p. 9 | `detail::TmclSpiEncode()`, `Config::spi_reply_retries` | [On the bus](bus.md), [Parameter mode](parameter-mode.md) |
+| Parameter table | none printed: Table 57, Full list of parameters | p. 102 | `inc/tmc9660_params.hpp`, `FindParam()` | [Parameter mode](parameter-mode.md), [Datasheet map](datasheet.md) |
+| Serial and host address for UART and RS-485 | none printed: Table 61, Full list of global parameters in bank 0 | p. 143 | `SetGlobal()`, `GetGlobal()` | [On the bus](bus.md), [Parameter mode](parameter-mode.md) |
+| Register-mode SPI and UART datagrams | none printed: Communication interfaces | p. 8 | `ReadReg()`, `WriteReg()`, `UpdateReg()` | [Register mode](register-mode.md) |
+| Register-mode 48-bit SPI datagram | none printed: Communication interfaces, SPI Interface | p. 9 | `ReadReg()`, `WriteReg()` | [On the bus](bus.md), [Register mode](register-mode.md) |
+| Register map | none printed: Register Map | p. 57 | `inc/tmc9660_registers.hpp`, `FindRegister()` | [Register mode](register-mode.md), [Datasheet map](datasheet.md) |
 | Bootstrapping with the UblTools software | AN-2601: Bootstrapping the TMC9660 IC using UblTools | p. 1 | `BlWriteConfig()`, `BlStartApplication()` | [Bootloader](bootloader.md) |
 <!-- /generated -->
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file fuzz_tmc9660.cpp
  * @brief Fuzz target: the driver over a bus whose behaviour the fuzzer controls.
@@ -43,6 +45,7 @@
 #include <cstring>
 #include <type_traits>
 
+#include "../bit_cast_compat.hpp"
 #include "mock_tmc9660.hpp"
 #include "tmc9660.hpp"
 
@@ -486,13 +489,14 @@ void Step(Drv& drv, Core& core, W& watch, Input& in) noexcept {
     watch.After(drv.BlGetInfo(static_cast<tmc9660::BlInfo>(a)), before);
     break;
   case 13:
-    watch.After(drv.BlRead32(std::bit_cast<tmc9660::Bank>(static_cast<uint8_t>(a & 7U)), v & ~3U),
-                before);
+    watch.After(
+        drv.BlRead32(kb_test_compat::BitCast<tmc9660::Bank>(static_cast<uint8_t>(a & 7U)), v & ~3U),
+        before);
     break;
   case 14:
-    watch.After(
-        drv.BlWrite32(std::bit_cast<tmc9660::Bank>(static_cast<uint8_t>(a & 7U)), v & ~3U, v),
-        before);
+    watch.After(drv.BlWrite32(kb_test_compat::BitCast<tmc9660::Bank>(static_cast<uint8_t>(a & 7U)),
+                              v & ~3U, v),
+                before);
     break;
   case 15: {
     tmc9660::BootConfig cfg;

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-tmc9660 authors
 # A project outside the source tree that uses only the installed package:
 # find_package(tmc9660) and tmc9660::tmc9660. Run by tests/check_install.cmake.
 cmake_minimum_required(VERSION 3.16)

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_harness.hpp
  * @brief A dependency-free test registry and check macros for the host tests.
@@ -8,6 +10,7 @@
 #ifndef TMC9660_TEST_HARNESS_HPP
 #define TMC9660_TEST_HARNESS_HPP
 
+#include "bit_cast_compat.hpp"
 #include <bit>
 #include <cstdio>
 #include <type_traits>
@@ -18,7 +21,7 @@ namespace ut {
 /// (the tests pass such values to prove the driver refuses them).
 template <typename E>
 E RawEnum(std::underlying_type_t<E> raw) {
-  return std::bit_cast<E>(raw);
+  return kb_test_compat::BitCast<E>(raw);
 }
 
 using TestFn = void (*)();

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_idle_pwm.cpp
  * @brief The stop and PWM in System off: IDLE_MOTOR_PWM_BEHAVIOR, a stop that is sent before a UART

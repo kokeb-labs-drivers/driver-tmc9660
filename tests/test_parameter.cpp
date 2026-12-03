@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_parameter.cpp
  * @brief Parameter mode over SPI and UART: tables, validation, guards, reset detection, retries.

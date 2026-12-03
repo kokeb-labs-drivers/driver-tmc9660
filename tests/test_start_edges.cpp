@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_start_edges.cpp
  * @brief The edges of the application start and of the bootloader stop: what the start write

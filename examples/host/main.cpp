@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file main.cpp
  * @brief The TMC9660 driver on your PC: from the bootloader to a running drive, against a simulated

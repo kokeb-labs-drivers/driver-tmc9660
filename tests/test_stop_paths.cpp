@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_stop_paths.cpp
  * @brief The stop paths: Deinitialize and DisableDrive after a reset, SPI and UART, parameter and
@@ -9,6 +11,7 @@
 #include <bit>
 #include <cstdint>
 
+#include "bit_cast_compat.hpp"
 #include "fixture.hpp"
 
 using namespace tmc9660;
@@ -231,10 +234,10 @@ namespace {
 
 template <typename R>
 bool BuffersInsideDriver(const R& r) {
-  const auto lo = std::bit_cast<std::uintptr_t>(&r.drv);
+  const auto lo = kb_test_compat::BitCast<std::uintptr_t>(&r.drv);
   const auto hi = lo + sizeof(r.drv);
-  const auto tx = std::bit_cast<std::uintptr_t>(r.state.last_tx_ptr);
-  const auto rx = std::bit_cast<std::uintptr_t>(r.state.last_rx_ptr);
+  const auto tx = kb_test_compat::BitCast<std::uintptr_t>(r.state.last_tx_ptr);
+  const auto rx = kb_test_compat::BitCast<std::uintptr_t>(r.state.last_rx_ptr);
   return (tx >= lo) && (tx < hi) && (rx >= lo) && (rx < hi);
 }
 

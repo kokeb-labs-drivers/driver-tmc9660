@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_hardening.cpp
  * @brief Reply validation, reset evidence, scripts, flash erase and the other guards that the

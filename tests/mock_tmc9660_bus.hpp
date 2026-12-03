@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file mock_tmc9660_bus.hpp
  * @brief Mock SPI and UART ports over the chip model, with the optional hooks in the combinations

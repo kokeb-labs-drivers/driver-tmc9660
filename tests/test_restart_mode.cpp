@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_restart_mode.cpp
  * @brief The protocol the driver speaks survives a failed restart (R4-1), and a stop that cannot

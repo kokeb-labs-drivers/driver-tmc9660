@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-tmc9660 authors
 """Generate inc/tmc9660_params.hpp and inc/tmc9660_registers.hpp.
 
 Sources (kept next to this script, extracted from the vendor manuals recorded in docs/datasheets.yml):

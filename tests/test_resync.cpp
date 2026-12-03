@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-tmc9660 authors
 /**
  * @file test_resync.cpp
  * @brief UART resynchronisation: a reply that arrives after the timeout must never answer the next
