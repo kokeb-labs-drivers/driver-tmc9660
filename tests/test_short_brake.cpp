@@ -122,7 +122,8 @@ TEST_CASE("ShortBrake outside parameter mode coasts: a stop is never refused") {
   lost.state.chip.SetParamValue(kCommutationMode, 3);
   CHECK(!lost.drv.SetParam(Param::MAX_TORQUE, 1).ok()); // the reset is seen
   const auto c = lost.drv.ShortBrake();
-  CHECK(c.ok());
+  REQUIRE(c.ok());
+  CHECK(c.value == StopMode::Coast);
   CHECK(!lost.state.chip.DrvEn());
   CHECK_EQ(lost.state.chip.ParamValue(kCommutationMode), 0);
 }
