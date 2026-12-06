@@ -6,6 +6,8 @@
     "Deinitialize",
     "Service",
     "DisableDrive",
+    "ShortBrake",
+    "IsDriveOff",
     "EnableDrive",
     "MotorStop",
     "BlGetInfo",
