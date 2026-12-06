@@ -96,7 +96,7 @@ this driver.
 | `Refused` | 19 | A safety guard said no |
 | `VerifyFailed` | 20 | A read back after a write did not match |
 | `BadReply` | 21 | A reply failed its checksum, address or opcode check |
-| `NoDevice` | 22 | The identity reads all zeros or all ones, or every poll of the boot wait failed its checksum: a floating, stuck or unpowered line, not another part |
+| `NoDevice` | 22 | Over SPI the identity reads all zeros or all ones, or every poll of the boot wait was garbled or floating (never one that timed out): a floating, stuck or unpowered line, not another part |
 
 The [API guide](api-guide.md#handle-errors) says what to do about each.
 

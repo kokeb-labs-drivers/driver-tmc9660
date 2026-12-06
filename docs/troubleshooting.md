@@ -22,7 +22,9 @@ The port reported a failure: either `EnsureInitialized()` returned `false` or a 
 
 ## EnsureInitialized returns NoDevice
 
-The identity read all zeros or all ones, or, with `hardware_reset`, every poll of the boot wait failed its checksum.
+Over SPI the identity read all zeros or all ones, or, with `hardware_reset`, every poll of the boot wait was garbled
+(a checksum failure or a floating identity); one poll that timed out keeps the result `Timeout`. A UART reply that
+passes its checksum is a chip that answered, so another identity there is `DeviceIdMismatch`.
 A floating or stuck line produces exactly that, so the driver reports that nothing answers, not another part.
 
 | Read value | Likely cause | Fix |

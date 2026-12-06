@@ -6,12 +6,20 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Changed
+
+- `EnsureInitialized()` returns `NoDevice` instead of `DeviceIdMismatch` when the identity reads all zeros or all ones
+  over SPI, and when every poll of the boot wait was garbled (checksum failures, floating identity). A valid UART
+  reply with another identity, including 0 or all ones, stays `DeviceIdMismatch`.
+
 ### Added
 
 - `ShortBrake()`: a stop with the low-side FETs on (`COMMUTATION_MODE` 1) that never asserts DRV_EN and is not refused
   by a latched `GENERAL_ERROR_FLAGS` bit; with DRV_EN low or not raised by the driver, or a latched gate-driver flag,
   it coasts (`DisableDrive()`) and reports `StopMode::Coast`. `IsDriveOff()` reads the stop back in parameter mode
-  (`COMMUTATION_MODE`) and register mode (`MCC_GDRV_HW`, `MCC_PWM_CONFIG`); `DisableDrive()` uses the same read.
+  (`COMMUTATION_MODE`) and register mode (`MCC_GDRV_HW`, `MCC_PWM_CONFIG`);
+  `DisableDrive()` uses the same read. `ShortBrake()` is never refused: register mode, an uninitialised driver or a
+  seen reset coast.
 - `Error::NoDevice` (22): an identity of all zeros or all ones, or a boot wait whose every poll failed its checksum,
   is "nothing answers", not `DeviceIdMismatch` (a valid identity of another part).
 

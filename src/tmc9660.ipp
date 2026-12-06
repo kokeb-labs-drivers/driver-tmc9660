@@ -716,8 +716,10 @@ Result<void> TMC9660<Port>::verifyIdentity() noexcept {
   if (id == kChipId) {
     return Result<void>::Success();
   }
-  // A line stuck low or high, or an unpowered chip, reads all zeros or all ones: nothing answered.
-  const bool floating = (id == 0U) || (id == 0xFFFF'FFFFU);
+  // On SPI a line stuck low or high, or an unpowered chip, reads all zeros or all ones and nothing
+  // checks the reply: nothing answered. A UART reply is checked (checksum, address), so a valid
+  // frame with such an identity is a device that answered: a mismatch.
+  const bool floating = kSpi && ((id == 0U) || (id == 0xFFFF'FFFFU));
   return Result<void>::Failure(floating ? Error::NoDevice : Error::DeviceIdMismatch);
 }
 
@@ -733,6 +735,8 @@ Result<void> TMC9660<Port>::waitForIdentity() noexcept {
                (static_cast<uint64_t>(detail::kDrainMax) * detail::kDrainTimeoutUs);
   }
   Result<void> last = Result<void>::Failure(Error::Timeout);
+  bool all_garbled =
+      true; // every poll so far was NoDevice, Crc or BadReply: nothing valid answered
   // Validate() keeps `boot_timeout_ms` at 1 or more, so the budget is positive and one poll is
   // made.
   while (budget_us > 0U) {
@@ -740,16 +744,17 @@ Result<void> TMC9660<Port>::waitForIdentity() noexcept {
     if (last.ok()) {
       return last;
     }
+    all_garbled = all_garbled && ((last.error == Error::NoDevice) || (last.error == Error::Crc) ||
+                                  (last.error == Error::BadReply));
     detail::DelayUs(port_, detail::kPollUs);
     budget_us = (budget_us > cost_us) ? (budget_us - cost_us) : 0U;
   }
-  // A checksum that failed on the last poll is what a floating line gives: nothing answered.
-  const bool floating = (last.error == Error::NoDevice) || (last.error == Error::Crc) ||
-                        (last.error == Error::BadReply);
+  // NoDevice only when every poll was garbled or floating (what a floating line gives); a chip that
+  // answered with another identity, or any poll that merely timed out, keeps its own error.
   if (last.error == Error::DeviceIdMismatch) {
     return Result<void>::Failure(Error::DeviceIdMismatch);
   }
-  return Result<void>::Failure(floating ? Error::NoDevice : Error::Timeout);
+  return Result<void>::Failure(all_garbled ? Error::NoDevice : Error::Timeout);
 }
 
 template <AnyPort Port>
@@ -1030,6 +1035,9 @@ Result<bool> TMC9660<Port>::regDriveOff() noexcept {
 template <AnyPort Port>
 Result<bool> TMC9660<Port>::IsDriveOff() noexcept {
   if (mode_ == Mode::Register) {
+    if (const Error e = need(Mode::Register); e != Error::Ok) {
+      return Result<bool>::Failure(e);
+    }
     return regDriveOff();
   }
   if (const Error e = need(Mode::Parameter); e != Error::Ok) {
@@ -1044,8 +1052,11 @@ Result<bool> TMC9660<Port>::IsDriveOff() noexcept {
 
 template <AnyPort Port>
 Result<StopMode> TMC9660<Port>::ShortBrake() noexcept {
-  if (const Error e = need(Mode::Parameter); e != Error::Ok) {
-    return Result<StopMode>::Failure(e);
+  if (need(Mode::Parameter) != Error::Ok) {
+    // Not initialised, in another mode, or a reset was seen: a stop is never refused.
+    const auto off = DisableDrive();
+    return off.ok() ? Result<StopMode>::Success(StopMode::Coast)
+                    : Result<StopMode>::Failure(off.error);
   }
   // The low-side gates are driven only with the gate driver enabled: brake when DRV_EN is high
   // (or not driven by this port) and no gate-driver flag is latched; otherwise coast.

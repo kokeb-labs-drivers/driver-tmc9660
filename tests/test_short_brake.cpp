@@ -103,14 +103,28 @@ TEST_CASE("ShortBrake: a lost write is followed by the full stop; other modes se
   r.state.chip.Reset();
   CHECK(!r.drv.ShortBrake().ok()); // the reset is reported, not braked over
   CHECK(!r.state.chip.DrvEn());    // and the pin is down
+}
+
+TEST_CASE("ShortBrake outside parameter mode coasts: a stop is never refused") {
   SpiFullRig reg(Phase::Register, Cfg(Mode::Register));
   REQUIRE(reg.Start());
-  const int transfers = reg.state.transfers;
-  CHECK_EQ(reg.drv.ShortBrake().error, Error::WrongMode);
-  CHECK_EQ(reg.state.transfers, transfers);
-  SpiRig bl(Phase::Bootloader, Cfg(Mode::Bootloader));
-  REQUIRE(bl.Start());
-  CHECK_EQ(bl.drv.ShortBrake().error, Error::WrongMode);
+  REQUIRE(reg.drv.GateDriverStart(GateDriverRegConfig{}).ok());
+  const auto b = reg.drv.ShortBrake();
+  REQUIRE(b.ok());
+  CHECK(b.value == StopMode::Coast);
+  CHECK(!reg.state.chip.DrvEn());
+  CHECK_EQ(reg.state.chip.RegValue(regs::MCC_GDRV_HW) & kGdrvHwOn, 0U);
+  // Not initialised (a reset was seen): the pin drops and the stop is still sent.
+  SpiFullRig lost(Phase::Parameter, Cfg());
+  REQUIRE(lost.Start());
+  REQUIRE(lost.drv.EnableDrive(3).ok());
+  lost.state.chip.Reset();
+  lost.state.chip.SetParamValue(kCommutationMode, 3);
+  CHECK(!lost.drv.SetParam(Param::MAX_TORQUE, 1).ok()); // the reset is seen
+  const auto c = lost.drv.ShortBrake();
+  CHECK(c.ok());
+  CHECK(!lost.state.chip.DrvEn());
+  CHECK_EQ(lost.state.chip.ParamValue(kCommutationMode), 0);
 }
 
 TEST_CASE("IsDriveOff in parameter mode reads COMMUTATION_MODE") {
@@ -142,6 +156,13 @@ TEST_CASE("IsDriveOff in register mode proves both energising registers clear") 
   CHECK(!r.drv.IsDriveOff().ok());
 }
 
+TEST_CASE("IsDriveOff needs an initialised driver in both modes") {
+  SpiFullRig p(Phase::Parameter, Cfg());
+  CHECK_EQ(p.drv.IsDriveOff().error, Error::NotInitialized);
+  SpiFullRig r(Phase::Register, Cfg(Mode::Register));
+  CHECK_EQ(r.drv.IsDriveOff().error, Error::NotInitialized);
+}
+
 TEST_CASE("IsDriveOff in the bootloader is WrongMode") {
   SpiRig r(Phase::Bootloader, Cfg(Mode::Bootloader));
   REQUIRE(r.Start());
@@ -157,9 +178,10 @@ TEST_CASE("A floating identity is NoDevice, another part's identity is DeviceIdM
     SpiFullRig param(Phase::Parameter, Cfg());
     param.state.chip.chip_id = id;
     CHECK_EQ(param.drv.EnsureInitialized().error, Error::NoDevice);
+    // A UART frame is checked: a valid reply with this identity is a device that answered.
     UartFullRig uart(Phase::Parameter, Cfg());
     uart.state.chip.chip_id = id;
-    CHECK_EQ(uart.drv.EnsureInitialized().error, Error::NoDevice);
+    CHECK_EQ(uart.drv.EnsureInitialized().error, Error::DeviceIdMismatch);
     SpiRig reg(Phase::Register, Cfg(Mode::Register));
     reg.state.chip.SetRegValue(regs::MCC_INFO_CHIP, id);
     CHECK_EQ(reg.drv.EnsureInitialized().error, Error::NoDevice);
@@ -176,4 +198,23 @@ TEST_CASE("A UART line whose every reply fails its checksum is NoDevice at the b
   UartFullRig r(Phase::Parameter, c);
   r.state.chip.corrupt_uart_reply = true;
   CHECK_EQ(r.drv.EnsureInitialized().error, Error::NoDevice);
+}
+
+TEST_CASE("NoDevice needs every boot-wait poll garbled: an early silent poll keeps Timeout") {
+  Config c = Cfg();
+  c.boot_timeout_ms = 2000;
+  c.hardware_reset = true;
+  UartFullRig r(Phase::Parameter, c);
+  r.state.wake_us = 150'000;              // the first polls get no reply (a chip still booting)
+  r.state.chip.corrupt_uart_reply = true; // the later ones are garbled
+  CHECK_EQ(r.drv.EnsureInitialized().error, Error::Timeout);
+}
+
+TEST_CASE("A chip that answers with another identity at every poll stays DeviceIdMismatch") {
+  Config c = Cfg();
+  c.boot_timeout_ms = 500;
+  c.hardware_reset = true;
+  UartFullRig r(Phase::Parameter, c);
+  r.state.chip.chip_id = 0x1234U;
+  CHECK_EQ(r.drv.EnsureInitialized().error, Error::DeviceIdMismatch);
 }

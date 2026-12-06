@@ -331,10 +331,11 @@ public:
    * high (the driver has raised it, or the port has no DRV_EN hook and the pin is wired high) and
    * GDRV_ERROR_FLAGS reads zero. In every other case (DRV_EN low or not raised by the driver, a
    * latched gate-driver flag, the flag read failing) the call is `DisableDrive()` and reports
-   * `StopMode::Coast`. If the brake write itself fails, the full stop of `DisableDrive()` follows.
-   * The mode the chip applies is read back with `IsDriveOff()` (off) or `GetParam()` (brake).
-   * @return The mode applied; `WrongMode` and `NotInitialized`, with nothing sent, outside
-   * parameter mode; the first error of the write or of the coast stop.
+   * `StopMode::Coast`; so do register mode, an uninitialised driver or a seen reset: a stop is
+   * never refused. If the brake write itself fails, the full stop of `DisableDrive()` follows.
+   * @return The mode REQUESTED of the chip (the chip can still revert it silently): read it back
+   * with `GetParam(COMMUTATION_MODE)` (brake) or `IsDriveOff()` (coast). The first error of the
+   * brake write or of the coast stop.
    */
   Result<StopMode> ShortBrake() noexcept;
 
@@ -342,9 +343,12 @@ public:
    * @brief Read back whether the gate driver is off, in the current mode. Parameter mode reads
    * COMMUTATION_MODE (off when 0); register mode reads MCC_GDRV_HW and MCC_PWM_CONFIG (off when
    * no energising bit is set in either), the same proof `DisableDrive()` takes. Each read is a
-   * validated reply, so a line stuck at one level cannot pass. Sends no write.
-   * @return `true` when off; `false` when any energising bit or mode is on; `WrongMode` in the
-   * bootloader; the bus errors.
+   * validated reply, so a line stuck at one level cannot pass. Sends no write. Needs an
+   * initialised driver in both modes. Parameter mode does not read IDLE_MOTOR_PWM_BEHAVIOR: with
+   * `Config::allow_pwm_in_system_off` the PWM can stay active in System off, and DRV_EN low (or
+   * the register-mode zeroing) is the stop that counts there.
+   * @return `true` when off; `false` when any energising bit or mode is on; `NotInitialized`;
+   * `WrongMode` in the bootloader; the bus errors.
    */
   Result<bool> IsDriveOff() noexcept;
 
