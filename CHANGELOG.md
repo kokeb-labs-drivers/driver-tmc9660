@@ -8,6 +8,13 @@ version bump (a minor bump before 1.0).
 
 ### Added
 
+- `ShortBrake()`: a stop with the low-side FETs on (`COMMUTATION_MODE` 1) that never asserts DRV_EN and is not refused
+  by a latched `GENERAL_ERROR_FLAGS` bit; with DRV_EN low or not raised by the driver, or a latched gate-driver flag,
+  it coasts (`DisableDrive()`) and reports `StopMode::Coast`. `IsDriveOff()` reads the stop back in parameter mode
+  (`COMMUTATION_MODE`) and register mode (`MCC_GDRV_HW`, `MCC_PWM_CONFIG`); `DisableDrive()` uses the same read.
+- `Error::NoDevice` (22): an identity of all zeros or all ones, or a boot wait whose every poll failed its checksum,
+  is "nothing answers", not `DeviceIdMismatch` (a valid identity of another part).
+
 - TMC9660 driver, first version: the bootloader (information, memory, typed configuration, guarded application start,
   flash erase), parameter mode (289 checked parameters, global parameters, scripts, RAMDebug, I/O) and register mode
   (163 checked registers, fields, RAMDebug, guarded gate-driver start), over SPI or UART.

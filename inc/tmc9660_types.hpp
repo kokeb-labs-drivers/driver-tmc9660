@@ -54,6 +54,15 @@ enum class [[nodiscard]] Error : uint8_t {
   Refused = 19,   ///< A safety guard said no; nothing was sent or changed.
   VerifyFailed = 20, ///< A read back after a write did not match.
   BadReply = 21, ///< A reply failed its checksum, address or opcode check; the value is discarded.
+  NoDevice = 22, ///< The identity read is all zeros or all ones, or every identity poll failed its
+                 ///< checksum: what a floating, stuck or unpowered line produces, not another
+                 ///< part (`DeviceIdMismatch` is a valid reply that is not the TMC9660's).
+};
+
+/// What a stop that may brake left the gate driver doing (`ShortBrake()`).
+enum class StopMode : uint8_t {
+  Coast = 0,      ///< SYSTEM_OFF: every gate off, DRV_EN low when the port drives it.
+  ShortBrake = 1, ///< SYSTEM_OFF_LOW_SIDE_FETS_ON: the low-side FETs on, DRV_EN untouched.
 };
 
 /**
@@ -95,6 +104,8 @@ constexpr const char* ToString(Error error) noexcept {
     return "VerifyFailed";
   case Error::BadReply:
     return "BadReply";
+  case Error::NoDevice:
+    return "NoDevice";
   default:
     break;
   }

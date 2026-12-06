@@ -100,6 +100,7 @@ This example is built by the host CI, so it compiles against the current headers
 | Symptom | First thing to check |
 | --- | --- |
 | `EnsureInitialized()` returns `Bus` | Your port's `EnsureInitialized()`: the bus did not come up |
+| `EnsureInitialized()` returns `NoDevice` | Nothing answers: the supplies, chip select, MISO or the UART pins ([Troubleshooting](troubleshooting.md)) |
 | `EnsureInitialized()` returns `DeviceIdMismatch` | The mode (the chip may be in its bootloader), the wiring and the device address ([Troubleshooting](troubleshooting.md)) |
 | `EnsureInitialized()` returns `Timeout` | VCC_IO and RSTN: the chip never answered |
 | A call returns `WrongMode` | The chip is in another mode than `Config::mode` says |
