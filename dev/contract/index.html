@@ -1149,7 +1149,7 @@ this driver.</p>
 <tr>
 <td><code>DeviceIdMismatch</code></td>
 <td>5</td>
-<td>The chip ID is not <code>0x544D0001</code></td>
+<td>The chip answered with an ID that is not <code>0x544D0001</code> (another part, or another mode)</td>
 </tr>
 <tr>
 <td><code>Crc</code></td>
@@ -1200,6 +1200,11 @@ this driver.</p>
 <td><code>BadReply</code></td>
 <td>21</td>
 <td>A reply failed its checksum, address or opcode check</td>
+</tr>
+<tr>
+<td><code>NoDevice</code></td>
+<td>22</td>
+<td>Over SPI the identity reads all zeros or all ones, or every poll of the boot wait was garbled or floating (never one that timed out): a floating, stuck or unpowered line, not another part</td>
 </tr>
 </tbody>
 </table>

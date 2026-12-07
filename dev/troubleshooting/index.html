@@ -937,6 +937,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ensureinitialized-returns-nodevice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EnsureInitialized returns NoDevice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ensureinitialized-returns-deviceidmismatch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1182,6 +1193,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ensureinitialized-returns-nodevice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EnsureInitialized returns NoDevice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ensureinitialized-returns-deviceidmismatch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1347,8 +1369,11 @@
 <li>Check the bus pins in your port against the board (<a href="../hardware/#which-pins-carry-the-host-link">Hardware</a>).</li>
 <li>With a logic analyser, check that the first frame appears on the bus, with chip select low for the whole frame.</li>
 </ol>
-<h2 id="ensureinitialized-returns-deviceidmismatch">EnsureInitialized returns DeviceIdMismatch<a class="headerlink" href="#ensureinitialized-returns-deviceidmismatch" title="Permanent link">&para;</a></h2>
-<p>The chip identity did not read <code>0x544D0001</code>. The chip answered with something else, or in another protocol.</p>
+<h2 id="ensureinitialized-returns-nodevice">EnsureInitialized returns NoDevice<a class="headerlink" href="#ensureinitialized-returns-nodevice" title="Permanent link">&para;</a></h2>
+<p>Over SPI the identity read all zeros or all ones, or, with <code>hardware_reset</code>, every poll of the boot wait was garbled
+(a checksum failure or a floating identity); one poll that timed out keeps the result <code>Timeout</code>. A UART reply that
+passes its checksum is a chip that answered, so another identity there is <code>DeviceIdMismatch</code>.
+A floating or stuck line produces exactly that, so the driver reports that nothing answers, not another part.</p>
 <table>
 <thead>
 <tr>
@@ -1359,15 +1384,33 @@
 </thead>
 <tbody>
 <tr>
-<td><code>0x00</code></td>
-<td>MISO not connected, or chip select not reaching the chip</td>
+<td>All zeros</td>
+<td>MISO not connected or shorted low, or chip select not reaching the chip</td>
 <td>Check MISO and chip select continuity</td>
 </tr>
 <tr>
-<td><code>0xFF</code></td>
+<td>All ones</td>
 <td>MISO floating high, or the chip unpowered</td>
 <td>Check VCC_IO, VSA and the supplies; check MISO is not pulled up hard</td>
 </tr>
+<tr>
+<td>Checksum failures on every poll</td>
+<td>UART RX floating or stuck</td>
+<td>Check the UART pins and the device address</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ensureinitialized-returns-deviceidmismatch">EnsureInitialized returns DeviceIdMismatch<a class="headerlink" href="#ensureinitialized-returns-deviceidmismatch" title="Permanent link">&para;</a></h2>
+<p>A valid identity that is not <code>0x544D0001</code>: the chip answered with something else, or in another protocol.</p>
+<table>
+<thead>
+<tr>
+<th>Read value</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td>An identity read of another mode</td>
 <td><code>Config::mode</code> does not match the chip's boot configuration</td>

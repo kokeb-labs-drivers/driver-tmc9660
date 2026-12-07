@@ -1409,9 +1409,14 @@ status parameter in parameter mode.</p>
 <td>Check VCC_IO and RSTN; raise <code>boot_timeout_ms</code> or <code>reply_timeout_us</code></td>
 </tr>
 <tr>
+<td><code>Error::NoDevice</code></td>
+<td>The identity read all zeros or all ones: nothing answers</td>
+<td>Check the supplies, chip select, MISO or the UART pins, and RSTN</td>
+</tr>
+<tr>
 <td><code>Error::DeviceIdMismatch</code></td>
-<td>The chip ID is wrong</td>
-<td>Check the mode, the device address and the wiring</td>
+<td>A chip answered with another ID</td>
+<td>Check the mode, the device address and the part fitted</td>
 </tr>
 <tr>
 <td><code>Error::Crc</code>, <code>Error::BadReply</code></td>
