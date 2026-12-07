@@ -85,7 +85,7 @@ this driver.
 | `InvalidArgument` | 2 | A `Config` field or an argument is out of range; nothing was sent |
 | `Bus` | 3 | A port hook returned `false` or `BusStatus::Fault` |
 | `Timeout` | 4 | No reply, the chip did not become ready, or the PLL did not lock |
-| `DeviceIdMismatch` | 5 | The chip ID is not `0x544D0001` |
+| `DeviceIdMismatch` | 5 | The chip answered with an ID that is not `0x544D0001` (another part, or another mode) |
 | `Crc` | 6 | The CRC-8 of a bootloader UART reply does not match |
 | `Busy` | 7 | The bootloader answered BUSY and the retries ran out |
 | `DeviceFault` | 8 | A latched error flag forbids the call |
@@ -96,6 +96,7 @@ this driver.
 | `Refused` | 19 | A safety guard said no |
 | `VerifyFailed` | 20 | A read back after a write did not match |
 | `BadReply` | 21 | A reply failed its checksum, address or opcode check |
+| `NoDevice` | 22 | Over SPI the identity reads all zeros or all ones, or every poll of the boot wait was garbled or floating (never one that timed out): a floating, stuck or unpowered line, not another part |
 
 The [API guide](api-guide.md#handle-errors) says what to do about each.
 

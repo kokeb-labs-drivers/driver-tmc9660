@@ -20,14 +20,25 @@ The port reported a failure: either `EnsureInitialized()` returned `false` or a 
 2. Check the bus pins in your port against the board ([Hardware](hardware.md#which-pins-carry-the-host-link)).
 3. With a logic analyser, check that the first frame appears on the bus, with chip select low for the whole frame.
 
-## EnsureInitialized returns DeviceIdMismatch
+## EnsureInitialized returns NoDevice
 
-The chip identity did not read `0x544D0001`. The chip answered with something else, or in another protocol.
+Over SPI the identity read all zeros or all ones, or, with `hardware_reset`, every poll of the boot wait was garbled
+(a checksum failure or a floating identity); one poll that timed out keeps the result `Timeout`. A UART reply that
+passes its checksum is a chip that answered, so another identity there is `DeviceIdMismatch`.
+A floating or stuck line produces exactly that, so the driver reports that nothing answers, not another part.
 
 | Read value | Likely cause | Fix |
 | --- | --- | --- |
-| `0x00` | MISO not connected, or chip select not reaching the chip | Check MISO and chip select continuity |
-| `0xFF` | MISO floating high, or the chip unpowered | Check VCC_IO, VSA and the supplies; check MISO is not pulled up hard |
+| All zeros | MISO not connected or shorted low, or chip select not reaching the chip | Check MISO and chip select continuity |
+| All ones | MISO floating high, or the chip unpowered | Check VCC_IO, VSA and the supplies; check MISO is not pulled up hard |
+| Checksum failures on every poll | UART RX floating or stuck | Check the UART pins and the device address |
+
+## EnsureInitialized returns DeviceIdMismatch
+
+A valid identity that is not `0x544D0001`: the chip answered with something else, or in another protocol.
+
+| Read value | Likely cause | Fix |
+| --- | --- | --- |
 | An identity read of another mode | `Config::mode` does not match the chip's boot configuration | The chip is in its bootloader (`Mode::Bootloader`), or already in an application |
 | Anything else | Wrong SPI mode, a shifted bit, or the wrong UART address | Use SPI mode 3; check the UART device address is odd and matches |
 

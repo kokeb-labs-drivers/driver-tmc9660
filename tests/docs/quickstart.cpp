@@ -16,7 +16,7 @@ int read_actual_velocity(MyPort& port, int32_t& velocity) {
   tmc9660::TMC9660<MyPort> chip(port, config); // no I/O yet
 
   if (auto r = chip.EnsureInitialized(); !r) { // 1. bus up, identity check, first handshake
-    return static_cast<int>(r.error); //    Bus, Timeout or DeviceIdMismatch: check wiring and mode
+    return static_cast<int>(r.error); //    Bus, Timeout, NoDevice, DeviceIdMismatch: check wiring
   }
   const auto v =
       chip.GetParam(tmc9660::Param::ACTUAL_VELOCITY); // 2. a checked read of one parameter

@@ -242,8 +242,9 @@ public:
    * @brief Start the driver, once: bus up, optional hardware reset, identity check in
    * `Config::mode`.
    * @return `Ok`; `InvalidArgument` (nothing sent) for a bad `Config` or a device address that is
-   * even when the UART carries TMCL or register mode; `Bus`; `Timeout`; `DeviceIdMismatch` when the
-   * chip ID is not the TMC9660's.
+   * even when the UART carries TMCL or register mode; `Bus`; `Timeout`; `NoDevice` when the
+   * identity reads all zeros or all ones (or every poll of the boot wait failed its checksum);
+   * `DeviceIdMismatch` when another chip ID is read.
    */
   Result<void> EnsureInitialized() noexcept;
 
@@ -320,6 +321,36 @@ public:
    * @return The first error met; `Ok` when every step worked.
    */
   Result<void> DisableDrive() noexcept;
+
+  /**
+   * @brief Stop the motor with the low-side FETs on (COMMUTATION_MODE 1, parameter mode), when
+   * that is safe, and otherwise coast. It is a stop, never an enable: DRV_EN is not asserted and
+   * GENERAL_ERROR_FLAGS is not read, so a latched warning does not refuse it.
+   *
+   * The low-side gates need the gate driver enabled, so the brake is applied only when DRV_EN is
+   * high (the driver has raised it, or the port has no DRV_EN hook and the pin is wired high) and
+   * GDRV_ERROR_FLAGS reads zero. In every other case (DRV_EN low or not raised by the driver, a
+   * latched gate-driver flag, the flag read failing) the call is `DisableDrive()` and reports
+   * `StopMode::Coast`; so do register mode, an uninitialised driver or a seen reset: a stop is
+   * never refused. If the brake write itself fails, the full stop of `DisableDrive()` follows.
+   * @return The mode REQUESTED of the chip (the chip can still revert it silently): read it back
+   * with `GetParam(COMMUTATION_MODE)` (brake) or `IsDriveOff()` (coast). The first error of the
+   * brake write or of the coast stop.
+   */
+  Result<StopMode> ShortBrake() noexcept;
+
+  /**
+   * @brief Read back whether the gate driver is off, in the current mode. Parameter mode reads
+   * COMMUTATION_MODE (off when 0); register mode reads MCC_GDRV_HW and MCC_PWM_CONFIG (off when
+   * no energising bit is set in either), the same proof `DisableDrive()` takes. Each read is a
+   * validated reply, so a line stuck at one level cannot pass. Sends no write. Needs an
+   * initialised driver in both modes. Parameter mode does not read IDLE_MOTOR_PWM_BEHAVIOR: with
+   * `Config::allow_pwm_in_system_off` the PWM can stay active in System off, and DRV_EN low (or
+   * the register-mode zeroing) is the stop that counts there.
+   * @return `true` when off; `false` when any energising bit or mode is on; `NotInitialized`;
+   * `WrongMode` in the bootloader; the bus errors.
+   */
+  Result<bool> IsDriveOff() noexcept;
 
   /**
    * @brief Energise the gate driver in parameter mode, after the start-up guards.
@@ -726,6 +757,7 @@ private:
   Result<void> blSetBank(Bank bank) noexcept;
   Result<void> blLiveness(uint32_t value) noexcept;
   Result<void> disableDriveRegister() noexcept;
+  Result<bool> regDriveOff() noexcept;
   Result<void> idleSafe(const detail::TmclCommand& stop) noexcept;
   Result<void> startPreconditions() noexcept;
   Result<void> hardwareReset() noexcept;
@@ -751,6 +783,7 @@ private:
   bool initialized_{false};
   bool canary_armed_{false};
   bool reg_started_{false};
+  bool drv_en_high_{false};  ///< The driver last raised DRV_EN and did not drop it since.
   bool defer_resync_{false}; ///< The next UART exchange is a stop: send it before any resync.
   bool uart_dirty_{false};   ///< A UART exchange failed: drain the receive bytes before the next.
   bool watchdog_at_start_{false}; ///< WATCHDOG_EVENT was already set when parameter mode started.

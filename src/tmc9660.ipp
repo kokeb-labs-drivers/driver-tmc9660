@@ -227,8 +227,13 @@ Error TMC9660<Port>::uartExchange(std::size_t tx_len, std::size_t rx_len) noexce
 template <AnyPort Port>
 Result<void> TMC9660<Port>::setDrvEn(GpioSignal s) noexcept {
   if constexpr (detail::HasGpioSet<Port>) {
-    return port_.GpioSet(CtrlPin::DrvEn, s) ? Result<void>::Success()
-                                            : Result<void>::Failure(Error::Bus);
+    // Only a successful raise counts as high: after a failed hook call the level is unknown.
+    drv_en_high_ = false;
+    if (!port_.GpioSet(CtrlPin::DrvEn, s)) {
+      return Result<void>::Failure(Error::Bus);
+    }
+    drv_en_high_ = (s == GpioSignal::ACTIVE);
+    return Result<void>::Success();
   } else {
     static_cast<void>(s);
     return Result<void>::Success();
@@ -708,7 +713,14 @@ Result<void> TMC9660<Port>::verifyIdentity() noexcept {
   default:
     return Result<void>::Failure(Error::InvalidArgument);
   }
-  return (id == kChipId) ? Result<void>::Success() : Result<void>::Failure(Error::DeviceIdMismatch);
+  if (id == kChipId) {
+    return Result<void>::Success();
+  }
+  // On SPI a line stuck low or high, or an unpowered chip, reads all zeros or all ones and nothing
+  // checks the reply: nothing answered. A UART reply is checked (checksum, address), so a valid
+  // frame with such an identity is a device that answered: a mismatch.
+  const bool floating = kSpi && ((id == 0U) || (id == 0xFFFF'FFFFU));
+  return Result<void>::Failure(floating ? Error::NoDevice : Error::DeviceIdMismatch);
 }
 
 template <AnyPort Port>
@@ -723,6 +735,8 @@ Result<void> TMC9660<Port>::waitForIdentity() noexcept {
                (static_cast<uint64_t>(detail::kDrainMax) * detail::kDrainTimeoutUs);
   }
   Result<void> last = Result<void>::Failure(Error::Timeout);
+  bool all_garbled =
+      true; // every poll so far was NoDevice, Crc or BadReply: nothing valid answered
   // Validate() keeps `boot_timeout_ms` at 1 or more, so the budget is positive and one poll is
   // made.
   while (budget_us > 0U) {
@@ -730,11 +744,17 @@ Result<void> TMC9660<Port>::waitForIdentity() noexcept {
     if (last.ok()) {
       return last;
     }
+    all_garbled = all_garbled && ((last.error == Error::NoDevice) || (last.error == Error::Crc) ||
+                                  (last.error == Error::BadReply));
     detail::DelayUs(port_, detail::kPollUs);
     budget_us = (budget_us > cost_us) ? (budget_us - cost_us) : 0U;
   }
-  return Result<void>::Failure((last.error == Error::DeviceIdMismatch) ? Error::DeviceIdMismatch
-                                                                       : Error::Timeout);
+  // NoDevice only when every poll was garbled or floating (what a floating line gives); a chip that
+  // answered with another identity, or any poll that merely timed out, keeps its own error.
+  if (last.error == Error::DeviceIdMismatch) {
+    return Result<void>::Failure(Error::DeviceIdMismatch);
+  }
+  return Result<void>::Failure(all_garbled ? Error::NoDevice : Error::Timeout);
 }
 
 template <AnyPort Port>
@@ -993,6 +1013,79 @@ Result<void> TMC9660<Port>::idleSafe(const detail::TmclCommand& stop) noexcept {
 }
 
 template <AnyPort Port>
+Result<bool> TMC9660<Port>::regDriveOff() noexcept {
+  // Both registers are always read, so that one failed read hides nothing about the other.
+  const auto ra =
+      regExchangeRaw(detail::kRegUartRead, static_cast<uint8_t>(regs::MCC_GDRV_HW.block),
+                     regs::MCC_GDRV_HW.offset, false, 0U, false);
+  const auto rb =
+      regExchangeRaw(detail::kRegUartRead, static_cast<uint8_t>(regs::MCC_PWM_CONFIG.block),
+                     regs::MCC_PWM_CONFIG.offset, false, 0U, false);
+  if (!ra.ok()) {
+    return Result<bool>::Failure(ra.error);
+  }
+  if (!rb.ok()) {
+    return Result<bool>::Failure(rb.error);
+  }
+  const bool off = ((ra.value & detail::kGdrvHwEnergise) == 0U) &&
+                   ((rb.value & (detail::kPwmEnergise | detail::kPwmEnableBits)) == 0U);
+  return Result<bool>::Success(off);
+}
+
+template <AnyPort Port>
+Result<bool> TMC9660<Port>::IsDriveOff() noexcept {
+  if (mode_ == Mode::Register) {
+    if (const Error e = need(Mode::Register); e != Error::Ok) {
+      return Result<bool>::Failure(e);
+    }
+    return regDriveOff();
+  }
+  if (const Error e = need(Mode::Parameter); e != Error::Ok) {
+    return Result<bool>::Failure(e);
+  }
+  const auto mode = readParamRaw(Param::COMMUTATION_MODE, 0U);
+  if (!mode.ok()) {
+    return Result<bool>::Failure(mode.error);
+  }
+  return Result<bool>::Success(mode.value == kSystemOff);
+}
+
+template <AnyPort Port>
+Result<StopMode> TMC9660<Port>::ShortBrake() noexcept {
+  if (need(Mode::Parameter) != Error::Ok) {
+    // Not initialised, in another mode, or a reset was seen: a stop is never refused.
+    const auto off = DisableDrive();
+    return off.ok() ? Result<StopMode>::Success(StopMode::Coast)
+                    : Result<StopMode>::Failure(off.error);
+  }
+  // The low-side gates are driven only with the gate driver enabled: brake when DRV_EN is high
+  // (or not driven by this port) and no gate-driver flag is latched; otherwise coast.
+  bool brake = true;
+  if constexpr (detail::HasGpioSet<Port>) {
+    brake = drv_en_high_;
+  }
+  if (brake) {
+    const auto gdrv = readParamRaw(Param::GDRV_ERROR_FLAGS, 0U);
+    brake = gdrv.ok() && (gdrv.value == 0);
+  }
+  if (!brake) {
+    const auto off = DisableDrive();
+    return off.ok() ? Result<StopMode>::Success(StopMode::Coast)
+                    : Result<StopMode>::Failure(off.error);
+  }
+  const auto w = tmcl(detail::ToUnderlying(Tmcl::Sap),
+                      static_cast<uint16_t>(detail::ToUnderlying(Param::COMMUTATION_MODE)), 0U,
+                      static_cast<uint32_t>(value::commutation_mode::SYSTEM_OFF_LOW_SIDE_FETS_ON),
+                      true, false);
+  if (!w.ok()) {
+    // The chip may have run the SAP although its reply was lost: the full stop.
+    static_cast<void>(DisableDrive());
+    return Result<StopMode>::Failure(w.error);
+  }
+  return Result<StopMode>::Success(StopMode::ShortBrake);
+}
+
+template <AnyPort Port>
 Result<void> TMC9660<Port>::disableDriveRegister() noexcept {
   const auto clear = [this](RegAddr a) noexcept -> Result<uint32_t> {
     auto w = regExchangeRaw(detail::kRegUartWrite, static_cast<uint8_t>(a.block), a.offset, true,
@@ -1016,19 +1109,11 @@ Result<void> TMC9660<Port>::disableDriveRegister() noexcept {
   }
   // Both writes are always attempted; then both are read back, because a write that the chip took
   // for something else (a wrong SPI layout, A3) is acknowledged all the same.
-  const auto ra =
-      regExchangeRaw(detail::kRegUartRead, static_cast<uint8_t>(regs::MCC_GDRV_HW.block),
-                     regs::MCC_GDRV_HW.offset, false, 0U, false);
-  const auto rb =
-      regExchangeRaw(detail::kRegUartRead, static_cast<uint8_t>(regs::MCC_PWM_CONFIG.block),
-                     regs::MCC_PWM_CONFIG.offset, false, 0U, false);
+  const auto off = regDriveOff();
   if (first.ok()) {
-    if (!ra.ok()) {
-      first = Result<void>::Failure(ra.error);
-    } else if (!rb.ok()) {
-      first = Result<void>::Failure(rb.error);
-    } else if (((ra.value & detail::kGdrvHwEnergise) != 0U) ||
-               ((rb.value & (detail::kPwmEnergise | detail::kPwmEnableBits)) != 0U)) {
+    if (!off.ok()) {
+      first = Result<void>::Failure(off.error);
+    } else if (!off.value) {
       first = Result<void>::Failure(Error::VerifyFailed);
     } else {
       // both energising masks read back clear

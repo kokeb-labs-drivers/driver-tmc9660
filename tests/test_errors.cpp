@@ -55,6 +55,11 @@ TEST_CASE("Every Error value comes out of a real call") {
     note(r.drv.EnsureInitialized().error); // DeviceIdMismatch
   }
   {
+    SpiRig r(Phase::Bootloader, ConfigFor(Mode::Bootloader));
+    r.state.chip.chip_id = 0U;
+    note(r.drv.EnsureInitialized().error); // NoDevice
+  }
+  {
     SpiRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
     REQUIRE(r.Start());
     r.state.chip.SetParamValue(299, 0x20);
@@ -89,7 +94,8 @@ TEST_CASE("Every Error value comes out of a real call") {
                             Error::WrongMode,
                             Error::Refused,
                             Error::VerifyFailed,
-                            Error::BadReply};
+                            Error::BadReply,
+                            Error::NoDevice};
   for (const Error e : expected) {
     CHECK(seen[static_cast<unsigned>(e)]);
   }
@@ -114,7 +120,8 @@ TEST_CASE("ToString names every value; an unknown value is named Unknown") {
                        Error::WrongMode,
                        Error::Refused,
                        Error::VerifyFailed,
-                       Error::BadReply};
+                       Error::BadReply,
+                       Error::NoDevice};
   for (const Error e : all) {
     CHECK(std::string_view(ToString(e)) != std::string_view("Unknown"));
   }

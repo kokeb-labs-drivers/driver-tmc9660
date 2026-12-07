@@ -84,7 +84,8 @@ status parameter in parameter mode.
 | --- | --- | --- |
 | `Error::Bus` | The port failed a transfer or the bus bring-up | Check the port and the wiring; retry, or `Deinitialize()` and `EnsureInitialized()` |
 | `Error::Timeout` | No reply, or the PLL did not lock | Check VCC_IO and RSTN; raise `boot_timeout_ms` or `reply_timeout_us` |
-| `Error::DeviceIdMismatch` | The chip ID is wrong | Check the mode, the device address and the wiring |
+| `Error::NoDevice` | The identity read all zeros or all ones: nothing answers | Check the supplies, chip select, MISO or the UART pins, and RSTN |
+| `Error::DeviceIdMismatch` | A chip answered with another ID | Check the mode, the device address and the part fitted |
 | `Error::Crc`, `Error::BadReply` | A reply was corrupted on the bus | Lower the bus clock; check grounding; the value was discarded |
 | `Error::Busy` | The bootloader stayed busy | Retry after a delay; raise `spi_reply_retries` |
 | `Error::DeviceFault` | An error flag is latched | Read and clear the flags after fixing the cause |
