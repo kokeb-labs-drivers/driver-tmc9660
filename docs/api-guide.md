@@ -50,7 +50,9 @@ number. `StoreParams()` saves the settings in the chip's external memory. More i
 
 `EnableDrive(mode)` is the only way to a non-zero commutation mode: it reads the error flags (`DeviceFault` if one is
 set), raises DRV_EN and only then writes the mode. `DisableDrive()` drops DRV_EN, then writes mode 0, and is never
-refused; `Deinitialize()` does the same stop before it forgets the chip. See [Safety](safety.md).
+refused; `Deinitialize()` does the same stop before it forgets the chip. `ShortBrake()` is a stop with the low-side
+FETs on that never asserts DRV_EN and reports the mode it reached (`StopMode::ShortBrake` or `StopMode::Coast`);
+`IsDriveOff()` reads the stop back. See [Safety](safety.md).
 
 ## Register mode
 

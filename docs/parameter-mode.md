@@ -54,7 +54,7 @@ the matching TMCL commands; the second needs `confirm` true and the system off. 
 
 | Area | Calls |
 | --- | --- |
-| Motion | `EnableDrive()`, `DisableDrive()`, `MotorStop()`, `ReferenceSearchCommand()` |
+| Motion | `EnableDrive()`, `DisableDrive()`, `ShortBrake()`, `IsDriveOff()`, `MotorStop()`, `ReferenceSearchCommand()` |
 | GPIO | `SetIo()`, `GetIo()` |
 | Debug | `RamDebug()` |
 | Scripts | `ScriptDownload()`, `ScriptRun()`, `ScriptStop()`, `ScriptStep()`, `ScriptReset()`, `ScriptStatus()`, `ScriptReadMem()` |
