@@ -1343,7 +1343,9 @@ number. <code>StoreParams()</code> saves the settings in the chip's external mem
 </span></code></pre></div>
 <p><code>EnableDrive(mode)</code> is the only way to a non-zero commutation mode: it reads the error flags (<code>DeviceFault</code> if one is
 set), raises DRV_EN and only then writes the mode. <code>DisableDrive()</code> drops DRV_EN, then writes mode 0, and is never
-refused; <code>Deinitialize()</code> does the same stop before it forgets the chip. See <a href="../safety/">Safety</a>.</p>
+refused; <code>Deinitialize()</code> does the same stop before it forgets the chip. <code>ShortBrake()</code> is a stop with the low-side
+FETs on that never asserts DRV_EN and reports the mode it reached (<code>StopMode::ShortBrake</code> or <code>StopMode::Coast</code>);
+<code>IsDriveOff()</code> reads the stop back. See <a href="../safety/">Safety</a>.</p>
 <h2 id="register-mode">Register mode<a class="headerlink" href="#register-mode" title="Permanent link">&para;</a></h2>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">tmc9660</span><span class="o">::</span><span class="n">Error</span><span class="w"> </span><span class="nf">StartGateDriver</span><span class="p">(</span><span class="n">Chip</span><span class="o">&amp;</span><span class="w"> </span><span class="n">chip</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="c1">// Register mode: the gate driver starts only through GateDriverStart(), which runs the manual's</span>
