@@ -26,6 +26,7 @@ The unit tests are 206 cases in one executable (`tmc9660_host_tests`); the other
 | [`tests/test_parameter.cpp`](../tests/test_parameter.cpp) | Parameter mode: ranges, access, coded values, globals, scripts, resets on SPI and UART |
 | [`tests/test_register.cpp`](../tests/test_register.cpp) | Register mode: access, masks, the energising guard, `GateDriverStart()`, the datagram counter |
 | [`tests/test_safety.cpp`](../tests/test_safety.cpp) | The rules of [Safety](safety.md), each asserted on the chip's record of what happened to it |
+| [`tests/test_short_brake.cpp`](../tests/test_short_brake.cpp) | `ShortBrake()` and `IsDriveOff()`: the mode requested and the mode reached, the coast cases, the stop read-back in both modes, `NoDevice` on a floating line |
 | [`tests/test_gate_driver.cpp`](../tests/test_gate_driver.cpp) | `GateDriverStart()`: the latched-evidence masks bit by bit, CHOP 1 before the enable, the bootstrap wait, a trip after the protections, every failure ends switched off |
 | [`tests/test_hardening.cpp`](../tests/test_hardening.cpp) | Reply validation, scripts that set `COMMUTATION_MODE`, `WATCHDOG_EVENT`, bootloader SPI `BUSY` and dead lines |
 | [`tests/test_stop_paths.cpp`](../tests/test_stop_paths.cpp) | The stop after an unseen reset on SPI and UART, parameter and register mode; the read-back; the buffers |
@@ -98,7 +99,7 @@ ASan and UBSan. CI fuzzes for 120 s on every pull request (job `Host quality / f
 ## Mutation testing
 
 A test suite that passes proves little unless it fails when the guard it claims to test is removed.
-[`tools/mutants/mutants.py`](../tools/mutants/mutants.py) applies 169 one-edit mutants to a scratch copy of `inc/`,
+[`tools/mutants/mutants.py`](../tools/mutants/mutants.py) applies 180 one-edit mutants to a scratch copy of `inc/`,
 `src/` and `tests/`, one at a time, builds the unit tests and runs them. A mutant is killed when a test fails or a
 `static_assert` stops the build; an edit that does not compile is reported as broken and fails the run. The mutants are
 the safety guards of [Safety](safety.md) (the flag reads before enabling, the commutation-mode range, the refusals,

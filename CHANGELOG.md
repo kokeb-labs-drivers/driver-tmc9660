@@ -6,11 +6,7 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
-### Changed
-
-- `EnsureInitialized()` returns `NoDevice` instead of `DeviceIdMismatch` when the identity reads all zeros or all ones
-  over SPI, and when every poll of the boot wait was garbled (checksum failures, floating identity). A valid UART
-  reply with another identity, including 0 or all ones, stays `DeviceIdMismatch`.
+## [0.1.0] - 2026-12-10
 
 ### Added
 
@@ -22,7 +18,6 @@ version bump (a minor bump before 1.0).
   seen reset coast.
 - `Error::NoDevice` (22): an identity of all zeros or all ones, or a boot wait whose every poll failed its checksum,
   is "nothing answers", not `DeviceIdMismatch` (a valid identity of another part).
-
 - TMC9660 driver, first version: the bootloader (information, memory, typed configuration, guarded application start,
   flash erase), parameter mode (289 checked parameters, global parameters, scripts, RAMDebug, I/O) and register mode
   (163 checked registers, fields, RAMDebug, guarded gate-driver start), over SPI or UART.
@@ -71,6 +66,9 @@ version bump (a minor bump before 1.0).
 
 ### Changed
 
+- `EnsureInitialized()` returns `NoDevice` instead of `DeviceIdMismatch` when the identity reads all zeros or all ones
+  over SPI, and when every poll of the boot wait was garbled (checksum failures, floating identity). A valid UART
+  reply with another identity, including 0 or all ones, stays `DeviceIdMismatch`.
 - Takes driver-template #45: `tools/preflight.sh --container` also runs the ESP32 example builds and the MISRA scan, and
   the host tests accept the GCC 10 floor.
 - Builds and passes its tests with the declared compiler floor, GCC 10 and Clang 13 (`language.compilers`), as the
