@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file mock_tmc9660.hpp
  * @brief An independent model of the TMC9660 as seen from its host interface: the bootloader,

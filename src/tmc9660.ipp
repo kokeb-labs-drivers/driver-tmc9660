@@ -1,7 +1,7 @@
 /**
  * @file tmc9660.ipp
  * @brief TMC9660 driver implementation, included by `tmc9660.hpp`.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * References: DS = TMC9660 datasheet, PM = Parameter Mode Reference Manual, RM = Register Mode
  * Reference Manual.

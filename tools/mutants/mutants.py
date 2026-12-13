@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-tmc9660 authors
+# Copyright (c) 2026 Kokeb Labs
 """One-edit mutants of the driver's safety guards: every one must make the host tests fail.
 
   TMC9660_GENERATED=<build dir>/tmc9660_generated tools/mutants/mutants.py [--jobs N] [--only ID]

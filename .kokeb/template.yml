@@ -12,7 +12,7 @@ description: "C++20 driver for the TMC9660 servo controller and gate driver (boo
 include_root: null
 org: "kokeb-labs-drivers"
 repo: "driver-tmc9660"
-author: "The driver-tmc9660 authors"
+author: "Kokeb Labs"
 license: "MIT"
 datasheet: "https://www.analog.com/media/en/technical-documentation/data-sheets/tmc9660.pdf"
 platforms: [host, esp32]

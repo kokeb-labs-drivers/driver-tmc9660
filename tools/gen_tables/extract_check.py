@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-tmc9660 authors
+# Copyright (c) 2026 Kokeb Labs
 """Check params.json and regs.json against the vendor manuals' text.
 
 The two JSON files were extracted from the manuals recorded in docs/datasheets.yml. This script re-derives what it

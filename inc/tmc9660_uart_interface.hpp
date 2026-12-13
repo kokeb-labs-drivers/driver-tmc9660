@@ -2,7 +2,7 @@
  * @file tmc9660_uart_interface.hpp
  * @brief The UART port of the TMC9660 driver: the CRTP base, the `UartPort` concept and the bus
  * requirements.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * The chip's host UART is 8N1, least significant bit first, and detects the baud rate from the sync

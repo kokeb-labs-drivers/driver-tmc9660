@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_stop_repeat.cpp
  * @brief The parameter-mode stop is repeated once after any failure (a late reply, a lost frame),

@@ -3,7 +3,7 @@
  * @file tmc9660_registers.hpp
  * @brief The registers of register mode: block, offset, reset value and access masks of every
  * register of the manual's register map, and the bit fields of each.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  */
 #ifndef TMC9660_REGISTERS_HPP
 #define TMC9660_REGISTERS_HPP

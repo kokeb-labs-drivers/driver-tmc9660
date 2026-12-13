@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-tmc9660 authors
+# Copyright (c) 2026 Kokeb Labs
 #===============================================================================
 # TMC9660 driver: build settings
 #===============================================================================

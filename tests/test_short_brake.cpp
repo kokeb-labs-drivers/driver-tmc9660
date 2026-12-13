@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_short_brake.cpp
  * @brief `ShortBrake()` (a stop that never enables), the proved stop read-back `IsDriveOff()` in

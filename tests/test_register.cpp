@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_register.cpp
  * @brief Register mode over SPI and UART: access, validation, energising guard, gate-driver start,

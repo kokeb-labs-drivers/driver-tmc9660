@@ -2,7 +2,7 @@
  * @file tmc9660_spi_interface.hpp
  * @brief The SPI port of the TMC9660 driver: the CRTP base, the `SpiPort` concept and the bus
  * requirements.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * The driver never calls an SDK. It calls hooks on a class you derive from

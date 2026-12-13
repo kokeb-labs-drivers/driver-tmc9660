@@ -1,7 +1,7 @@
 /**
  * @file tmc9660.hpp
  * @brief TMC9660 driver: the one header to include.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * `tmc9660::TMC9660<Port>` drives one TMC9660 servo controller and gate driver through a platform

@@ -1,7 +1,7 @@
 /**
  * @file tmc9660_globals.hpp
  * @brief The global parameters of parameter mode (SGP, GGP): banks 0, 2 and 3 (Tables 61 to 63).
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  */
 #ifndef TMC9660_GLOBALS_HPP
 #define TMC9660_GLOBALS_HPP
