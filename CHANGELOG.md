@@ -6,6 +6,11 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Changed
+
+- **plan-driver skill: the driver stands on its own.** The plan no longer surveys kb-core or proposes
+  concepts to it; section 5 lists what the driver asks of its own port and board instead.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added
