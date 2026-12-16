@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_survivors.cpp
  * @brief Guards that no other test pinned: the bootloader SPI command that runs once and the probe

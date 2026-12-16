@@ -2,7 +2,7 @@
  * @file tmc9660_bootconfig.hpp
  * @brief The bootloader's configuration memory (64 bytes, datasheet "Bootloader Configuration") as
  * a typed `BootConfig`, and the external-memory partition table builder.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * The configuration memory is 16 little-endian 32-bit words. Every documented field is a row of

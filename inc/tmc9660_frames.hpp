@@ -2,7 +2,7 @@
  * @file tmc9660_frames.hpp
  * @brief Pure frame encoders and decoders of the three TMC9660 protocols: bootloader, parameter
  * mode (TMCL) and register mode, over SPI and UART. No I/O, no state.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * Every function is `constexpr` and proved against the datasheet's worked examples with

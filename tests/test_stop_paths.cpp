@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_stop_paths.cpp
  * @brief The stop paths: Deinitialize and DisableDrive after a reset, SPI and UART, parameter and

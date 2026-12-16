@@ -4,7 +4,7 @@
  * @file tmc9660_params.hpp
  * @brief The axis parameters of parameter mode (SAP, GAP, STAP, AAP): number, range, default and
  * access of every entry of Table 57, and the value constants of the coded ones.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  */
 #ifndef TMC9660_PARAMS_HPP
 #define TMC9660_PARAMS_HPP

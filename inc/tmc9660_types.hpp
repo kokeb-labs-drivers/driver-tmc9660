@@ -2,7 +2,7 @@
  * @file tmc9660_types.hpp
  * @brief Public types of the TMC9660 driver: errors, `Result<T>`, the protocol enumerations,
  * `Config` and its model knobs.
- * @copyright Copyright (c) 2026 The driver-tmc9660 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * Everything here is plain data with no platform dependency, so handlers, tests and tools can

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file gpio_get_wrong_level_type.cpp
  * @brief Must NOT compile: GpioGet must report the level through a bool reference; a by-value

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-tmc9660 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file tmc9660_basic_example.cpp
  * @brief Start the TMC9660 from the menuconfig values, log its identity and the actual velocity
