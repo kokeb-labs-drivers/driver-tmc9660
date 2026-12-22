@@ -138,6 +138,24 @@
       "inc/tmc9660_uart_interface.hpp:UartInterface"
     ]
   },
+  "one-call-through-the-layers": {
+    "title": "One parameter read through the layers",
+    "alt": "One call through the layers: your code calls GetParam(), the core sends a TMCL command through your SPI port, asks for the reply and returns the value to your code.",
+    "description": "Participants, left to right: Your code, TMC9660<Port> and Your port. The steps run from top to bottom. Your code sends GetParam(param, motor) to TMC9660<Port>. A note over TMC9660<Port> and Your port says: not in parameter mode: WrongMode, nothing sent. TMC9660<Port> sends Transfer: TMCL command, 8 bytes to Your port. Your port returns status byte, not FIRST_CMD to TMC9660<Port>. A note over TMC9660<Port> and Your port says: wait the SPI gap. TMC9660<Port> sends Transfer: reply request, 8 bytes to Your port. Your port returns status OK, the reply to TMC9660<Port>. A note over TMC9660<Port> and Your port says: check the reply; ask again if not ready. TMC9660<Port> returns Result<int64_t>{value} to Your code.",
+    "profile": "detail",
+    "width": 629,
+    "source": "docs/model/one-call-through-the-layers.seq.yml",
+    "sources": [
+      "docs/model/one-call-through-the-layers.seq.yml",
+      "src/tmc9660.ipp"
+    ],
+    "kind": "seq",
+    "palette": 2,
+    "print": "landscape",
+    "adaptive": true,
+    "twin": false,
+    "font": ""
+  },
   "spi-timing": {
     "title": "SPI bus timing",
     "alt": "SPI timing of the TMC9660 in mode 3: SPI0_CS0 low frames a datagram, MOSI is read on each rising SPI0_SCK edge and MISO changes after each falling edge, with the select, setup and hold times the datasheet gives.",
