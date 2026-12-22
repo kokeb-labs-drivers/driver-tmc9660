@@ -28,6 +28,19 @@ The core, `tmc9660::TMC9660<Port>`, has no platform code. It calls hooks on your
 `SpiInterface<Port>` or from `UartInterface<Port>`. The concept `AnyPort` accepts exactly one of the two, checked at
 compile time.
 
+## One call through the layers
+
+The figure follows one `GetParam()` call from your code through the driver and your SPI port to the chip and back.
+
+<!-- figure: one-call-through-the-layers -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/one-call-through-the-layers.dark.svg">
+  <img src="diagrams/one-call-through-the-layers.svg"
+    alt="One call through the layers: your code calls GetParam(), the core sends a TMCL command through your
+    SPI port, asks for the reply and returns the value to your code.">
+</picture>
+<!-- /figure -->
+
 ## Files
 
 | File | Contents |

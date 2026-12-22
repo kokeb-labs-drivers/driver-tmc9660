@@ -1,0 +1,34 @@
+---
+# Model of the figure 'one-call-through-the-layers'. Edit this file; `kokeb-docs figures` draws it. Never edit the SVGs.
+# Drawn from src/tmc9660.ipp: GetParam(), readParamRaw(), tmclRawSpi() and tmclSpiFetch(), parameter mode over SPI.
+kind: seq
+id: one-call-through-the-layers
+title: "One parameter read through the layers"
+alt: >-
+  One call through the layers: your code calls GetParam(), the core sends a TMCL command through your SPI port, asks
+  for the reply and returns the value to your code.
+reads: >-
+  Participants, left to right: Your code, TMC9660<Port> and Your port. The steps run from top to bottom. Your code
+  sends GetParam(param, motor) to TMC9660<Port>. A note over TMC9660<Port> and Your port says: not in parameter mode:
+  WrongMode, nothing sent. TMC9660<Port> sends Transfer: TMCL command, 8 bytes to Your port. Your port returns status
+  byte, not FIRST_CMD to TMC9660<Port>. A note over TMC9660<Port> and Your port says: wait the SPI gap. TMC9660<Port>
+  sends Transfer: reply request, 8 bytes to Your port. Your port returns status OK, the reply to TMC9660<Port>. A note
+  over TMC9660<Port> and Your port says: check the reply; ask again if not ready. TMC9660<Port> returns
+  Result<int64_t>{value} to Your code.
+print: landscape
+sources:
+  - src/tmc9660.ipp
+participants:
+  - {id: app, label: "Your code", tone: magenta}
+  - {id: core, label: "TMC9660<Port>", tone: green}
+  - {id: port, label: "Your port", tone: teal}
+steps:
+  - {from: app, to: core, label: "GetParam(param, motor)"}
+  - {note: "not in parameter mode: WrongMode, nothing sent", over: [core, port]}
+  - {from: core, to: port, label: "Transfer: TMCL command, 8 bytes"}
+  - {from: port, to: core, label: "status byte, not FIRST_CMD", return: true}
+  - {note: "wait the SPI gap", over: [core, port]}
+  - {from: core, to: port, label: "Transfer: reply request, 8 bytes"}
+  - {from: port, to: core, label: "status OK, the reply", return: true}
+  - {note: "check the reply; ask again if not ready", over: [core, port]}
+  - {from: core, to: app, label: "Result<int64_t>{value}", return: true}
