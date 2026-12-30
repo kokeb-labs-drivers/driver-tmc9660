@@ -19,7 +19,8 @@ bool Sent(const UartRig& r, uint8_t op, uint16_t type, uint8_t motor, uint32_t v
                               (static_cast<uint32_t>(t[5]) << 16U) |
                               (static_cast<uint32_t>(t[6]) << 8U) | static_cast<uint32_t>(t[7]);
   return (t[1] == op) && (t[2] == static_cast<uint8_t>(type)) &&
-         (t[3] == static_cast<uint8_t>((static_cast<uint32_t>(motor) << 4U) | (type >> 8U))) &&
+         (t[3] == static_cast<uint8_t>((static_cast<uint32_t>(motor) << 4U) |
+                                       (static_cast<uint32_t>(type) >> 8U))) &&
          (wire_value == value);
 }
 
