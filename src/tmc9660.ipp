@@ -467,25 +467,37 @@ Result<detail::TmclReply> TMC9660<Port>::tmcl(uint8_t op, uint16_t type, uint8_t
                                               uint32_t value, bool write,
                                               bool accept_loaded) noexcept {
   const detail::TmclCommand c{.op = op, .type = type, .motor = motor, .value = value};
+  // A script instruction (`accept_loaded`) is stored, not run: a canary read would be stored too
+  // and answered "loaded", so `ScriptDownload()` reads it after the download instead.
+  if (write && !accept_loaded) {
+    if (const Error e = checkCanary(); e != Error::Ok) {
+      return Result<detail::TmclReply>::Failure(e);
+    }
+  }
+  return tmclRaw(c, write, accept_loaded);
+}
+
+template <AnyPort Port>
+Error TMC9660<Port>::checkCanary() noexcept {
   if constexpr (!kSpi) {
     // The chip has no reset flag in parameter mode: the canary says whether it still holds what we
     // wrote.
-    if (write && config_.uart_canary && canary_armed_) {
+    if (config_.uart_canary && canary_armed_) {
       const detail::TmclCommand probe{.op = detail::ToUnderlying(Tmcl::Ggp),
                                       .type = config_.canary_variable,
                                       .motor = detail::ToUnderlying(GlobalBank::UserVars),
                                       .value = 0U};
       const auto r = tmclRaw(probe, false, false);
       if (!r.ok()) {
-        return r;
+        return r.error;
       }
       if (static_cast<int32_t>(r.value.value) != config_.canary_value) {
         markReset();
-        return Result<detail::TmclReply>::Failure(Error::UnexpectedReset);
+        return Error::UnexpectedReset;
       }
     }
   }
-  return tmclRaw(c, write, accept_loaded);
+  return Error::Ok;
 }
 
 template <AnyPort Port>
@@ -2012,6 +2024,11 @@ Result<void> TMC9660<Port>::ScriptDownload(std::span<const TmclInstruction> scri
       false, false);
   if (first.ok() && !end.ok()) {
     first = Result<void>::Failure(end.error);
+  }
+  // A reset during the download lost the script and explains any failure above.
+  if (const Error e = checkCanary();
+      (e == Error::UnexpectedReset) || (first.ok() && (e != Error::Ok))) {
+    first = Result<void>::Failure(e);
   }
   return first;
 }

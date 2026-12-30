@@ -424,6 +424,28 @@ TEST_CASE("Nack: the chip's error status is reported and kept") {
   CHECK_EQ(r.state.chip.last_cmd_motor, 9);
 }
 
+// On UART every write is preceded by a read of the canary variable. A chip that is downloading
+// stores that read with the script and answers "loaded", so no canary is read inside a download.
+TEST_CASE("Scripts: a download over UART stores the script's instructions and nothing else") {
+  UartRig r(Phase::Parameter, Cfg());
+  REQUIRE(r.Start());
+  const std::array<TmclInstruction, 3> script{
+      {{Tmcl::Sap, 6, 0, 100}, {Tmcl::Wait, 0, 0, 10}, {Tmcl::Stop, 0, 0, 0}}};
+  CHECK_EQ(r.drv.ScriptDownload(script).error, Error::Ok);
+  CHECK_EQ(r.state.chip.DownloadCount(), 3);
+  CHECK(!r.state.chip.InDownload());
+}
+
+TEST_CASE("Scripts: a chip that reset during a UART download is reported") {
+  UartRig r(Phase::Parameter, Cfg());
+  REQUIRE(r.Start());
+  const std::array<TmclInstruction, 2> script{{{Tmcl::Wait, 0, 0, 10}, {Tmcl::Stop, 0, 0, 0}}};
+  // Canary read, DownloadStart, first instruction: the reset precedes the second.
+  r.state.reset_at_transfer = r.state.transfers + 3;
+  CHECK_EQ(r.drv.ScriptDownload(script).error, Error::UnexpectedReset);
+  CHECK(!r.drv.IsInitialized());
+}
+
 TEST_CASE("Scripts: run control, download, validation") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
