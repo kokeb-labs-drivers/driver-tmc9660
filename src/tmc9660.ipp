@@ -2025,10 +2025,15 @@ Result<void> TMC9660<Port>::ScriptDownload(std::span<const TmclInstruction> scri
   if (first.ok() && !end.ok()) {
     first = Result<void>::Failure(end.error);
   }
-  // A reset during the download lost the script and explains any failure above.
-  if (const Error e = checkCanary();
-      (e == Error::UnexpectedReset) || (first.ok() && (e != Error::Ok))) {
-    first = Result<void>::Failure(e);
+  return afterDownload(first);
+}
+
+template <AnyPort Port>
+Result<void> TMC9660<Port>::afterDownload(const Result<void>& first) noexcept {
+  // A reset during the download lost the script and explains any failure before it.
+  const Error e = checkCanary();
+  if ((e == Error::UnexpectedReset) || (first.ok() && (e != Error::Ok))) {
+    return Result<void>::Failure(e);
   }
   return first;
 }

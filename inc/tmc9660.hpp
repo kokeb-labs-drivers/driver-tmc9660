@@ -775,6 +775,7 @@ private:
   Result<void> gdrvProtect(const GateDriverRegConfig& config) noexcept;
   Result<void> armCanary() noexcept;
   Error checkCanary() noexcept;
+  Result<void> afterDownload(const Result<void>& first) noexcept;
   Result<int64_t> readParamRaw(Param p, uint8_t motor) noexcept;
   Error energisingGuard(RegAddr addr, uint32_t value) const noexcept;
 
