@@ -772,6 +772,8 @@
       
         
       
+        
+      
     
     
     
@@ -826,6 +828,8 @@
   
     
     
+      
+        
       
         
       
@@ -1071,6 +1075,8 @@ to it. A change to anything here is a breaking change, listed under <strong>Brea
   waiting <code>Config::uart_resync_us</code>. A call with data must discard stale received bytes before it sends. The driver
   passes its own member buffers, so the bytes live for the whole call.</li>
 </ul>
+<p>The safety-relevant promises are also listed one by one, each with its tests, in <a href="../verification/">Verification</a>
+(proposed requirements, not yet approved).</p>
 <h2 id="depends-on">Depends on<a class="headerlink" href="#depends-on" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

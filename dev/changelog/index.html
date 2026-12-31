@@ -579,6 +579,8 @@
       
         
       
+        
+      
     
     
     
@@ -635,6 +637,8 @@
   
     
     
+      
+        
       
         
       
@@ -822,6 +826,34 @@
               
             
               
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
             
               
                 
@@ -913,6 +945,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -952,7 +995,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1083,6 +1126,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1122,7 +1176,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1194,8 +1248,15 @@ affected API.</p>
   missing hook and never called. A port with such a member under a hook's name must correct its signature or rename
   it.</li>
 </ul>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Requirements of the safety-relevant behaviour in <code>docs/requirements.yml</code> (all proposed), traced to host tests
+  (<code>docs/verification.md</code>), and a bench test for a real chip (<code>examples/esp32</code>, not yet run).</li>
+</ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>ShortBrake()</code> after a restart with <code>Config::hardware_reset</code> reported <code>ShortBrake</code> while the motor coasted: the reset
+  pulse drove DRV_EN low without the driver recording it. It now returns <code>Coast</code>.</li>
 <li><code>ScriptDownload()</code> over UART with <code>Config::uart_canary</code> on (the default) failed with <code>Nack</code>: the canary read before
   each instruction was stored in the script and answered "loaded". The canary is now read once, after the download.</li>
 </ul>
@@ -1205,7 +1266,7 @@ affected API.</p>
   concepts to it; section 5 lists what the driver asks of its own port and board instead.</li>
 </ul>
 <h2 id="010---2026-12-10">[0.1.0] - 2026-12-10<a class="headerlink" href="#010---2026-12-10" title="Permanent link">&para;</a></h2>
-<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>ShortBrake()</code>: a stop with the low-side FETs on (<code>COMMUTATION_MODE</code> 1) that never asserts DRV_EN and is not refused
   by a latched <code>GENERAL_ERROR_FLAGS</code> bit; with DRV_EN low or not raised by the driver, or a latched gate-driver flag,

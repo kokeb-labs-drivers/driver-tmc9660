@@ -1,0 +1,3466 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="C++20 driver for the TMC9660 servo controller and gate driver (bootloader, parameter mode and register mode over SPI or UART)">
+      
+      
+      
+        <link rel="canonical" href="https://kokeb-labs-drivers.github.io/driver-tmc9660/latest/verification/">
+      
+      
+        <link rel="prev" href="../testing/">
+      
+      
+        <link rel="next" href="../diagrams/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/kokeb/favicon-2.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Verification - TMC9660 Driver</title>
+      
+    
+    
+  
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+  
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+  
+  <style>:root{--md-admonition-icon--note:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M0%208a8%208%200%201%201%2016%200A8%208%200%200%201%200%208m8-6.5a6.5%206.5%200%201%200%200%2013%206.5%206.5%200%200%200%200-13M6.5%207.75A.75.75%200%200%201%207.25%207h1a.75.75%200%200%201%20.75.75v2.75h.25a.75.75%200%200%201%200%201.5h-2a.75.75%200%200%201%200-1.5h.25v-2h-.25a.75.75%200%200%201-.75-.75M8%206a1%201%200%201%201%200-2%201%201%200%200%201%200%202%22/%3E%3C/svg%3E');--md-admonition-icon--tip:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%201.5c-2.363%200-4%201.69-4%203.75%200%20.984.424%201.625.984%202.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621%201.49a.75.75%200%200%201-1.484.211c-.04-.282-.163-.547-.37-.847a9%209%200%200%200-.542-.68q-.126-.149-.268-.32C3.201%207.75%202.5%206.766%202.5%205.25%202.5%202.31%204.863%200%208%200s5.5%202.31%205.5%205.25c0%201.516-.701%202.5-1.328%203.259q-.142.172-.268.319c-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751%200%200%201-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848q.113-.133.213-.253c.561-.679.985-1.32.985-2.304%200-2.06-1.637-3.75-4-3.75M5.75%2012h4.5a.75.75%200%200%201%200%201.5h-4.5a.75.75%200%200%201%200-1.5M6%2015.25a.75.75%200%200%201%20.75-.75h2.5a.75.75%200%200%201%200%201.5h-2.5a.75.75%200%200%201-.75-.75%22/%3E%3C/svg%3E');--md-admonition-icon--warning:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M6.457%201.047c.659-1.234%202.427-1.234%203.086%200l6.082%2011.378A1.75%201.75%200%200%201%2014.082%2015H1.918a1.75%201.75%200%200%201-1.543-2.575Zm1.763.707a.25.25%200%200%200-.44%200L1.698%2013.132a.25.25%200%200%200%20.22.368h12.164a.25.25%200%200%200%20.22-.368Zm.53%203.996v2.5a.75.75%200%200%201-1.5%200v-2.5a.75.75%200%200%201%201.5%200M9%2011a1%201%200%201%201-2%200%201%201%200%200%201%202%200%22/%3E%3C/svg%3E');--md-admonition-icon--danger:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M9.504.43a1.516%201.516%200%200%201%202.437%201.713L10.415%205.5h2.123c1.57%200%202.346%201.909%201.22%203.004l-7.34%207.142a1.25%201.25%200%200%201-.871.354h-.302a1.25%201.25%200%200%201-1.157-1.723L5.633%2010.5H3.462c-1.57%200-2.346-1.909-1.22-3.004zm1.047%201.074L3.286%208.571A.25.25%200%200%200%203.462%209H6.75a.75.75%200%200%201%20.694%201.034l-1.713%204.188%206.982-6.793A.25.25%200%200%200%2012.538%207H9.25a.75.75%200%200%201-.683-1.06l2.008-4.418.003-.006-.004-.009-.006-.006-.008-.001q-.005%200-.009.004%22/%3E%3C/svg%3E');--md-admonition-icon--example:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5%205.782V2.5h-.25a.75.75%200%200%201%200-1.5h6.5a.75.75%200%200%201%200%201.5H11v3.282l3.666%205.76C15.619%2013.04%2014.543%2015%2012.767%2015H3.233c-1.776%200-2.852-1.96-1.899-3.458Zm-2.4%206.565a.75.75%200%200%200%20.633%201.153h9.534a.75.75%200%200%200%20.633-1.153L12.225%2010.5h-8.45ZM9.5%202.5h-3V6c0%20.143-.04.283-.117.403L4.73%209h6.54L9.617%206.403A.75.75%200%200%201%209.5%206Z%22/%3E%3C/svg%3E');--md-admonition-icon--quote:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M1.75%202.5h10.5a.75.75%200%200%201%200%201.5H1.75a.75.75%200%200%201%200-1.5m4%205h8.5a.75.75%200%200%201%200%201.5h-8.5a.75.75%200%200%201%200-1.5m0%205h8.5a.75.75%200%200%201%200%201.5h-8.5a.75.75%200%200%201%200-1.5M2.5%207.75v6a.75.75%200%200%201-1.5%200v-6a.75.75%200%200%201%201.5%200%22/%3E%3C/svg%3E');}</style>
+
+
+
+    
+  <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
+  <link rel="stylesheet" href="../assets/kokeb/brand-2.css">
+
+    
+      
+    
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
+  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
+
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kokeb Labs">
+  <meta property="og:title" content="Verification - TMC9660 Driver">
+  <meta property="og:description" content="C++20 driver for the TMC9660 servo controller and gate driver (bootloader, parameter mode and register mode over SPI or UART)">
+  <meta property="og:url" content="https://kokeb-labs-drivers.github.io/driver-tmc9660/latest/verification/">
+  <meta name="twitter:card" content="summary">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#verification" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  You are reading the documentation of an older version.
+  <a href="https://kokeb-labs-drivers.github.io/driver-tmc9660/"><strong>Go to the latest version.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("..",location),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="TMC9660 Driver" class="md-header__button md-logo" aria-label="TMC9660 Driver" data-md-component="logo">
+      
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="kb-org" href="https://kokeb-labs.github.io/" title="All Kokeb Labs documentation">Kokeb Labs</a>
+          <span class="kb-org__sep" aria-hidden="true">/</span>
+          <span class="md-ellipsis">
+            TMC9660 Driver
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Verification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Follow the system theme"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow the system theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kokeb-labs-drivers/driver-tmc9660
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../quickstart/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../api-guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../api-reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="TMC9660 Driver" class="md-nav__button md-logo" aria-label="TMC9660 Driver" data-md-component="logo">
+      
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
+
+    </a>
+    TMC9660 Driver
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kokeb-labs-drivers/driver-tmc9660
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../quickstart/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../architecture/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../api-guide/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../diagrams/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ambiguities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ambiguities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing and CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-001" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-001
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-002
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-003" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-003
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-004
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-005" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-005
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-006" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-006
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-007
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#drive-enable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drive enable
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Drive enable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-008
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-009" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-009
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-010" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-010
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-011
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-012
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-013" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-013
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gate-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate driver
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Gate driver">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-014" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-014
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-015" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-015
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-016" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-016
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-017
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-018
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-019
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-020
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-021" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-021
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-022
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-023
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-024" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-024
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-025" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-025
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-026
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faults-and-resets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Faults and resets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Faults and resets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-027" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-027
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-028" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-028
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-029" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-029
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-030
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-031
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-032" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-032
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-033" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-033
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits-and-commissioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits and commissioning
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Limits and commissioning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-034
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-035" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-035
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-036" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-036
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-037" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-037
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-038" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-038
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-039" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-039
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-040
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-041" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-041
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#communication-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Communication errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Communication errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-042" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-042
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-043" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-043
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-044" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-044
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-045" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-045
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-046" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-046
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repo-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-001" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-001
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-002
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-003" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-003
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-004
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-005" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-005
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-006" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-006
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-007
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#drive-enable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drive enable
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Drive enable">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-008
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-009" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-009
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-010" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-010
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-011
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-012
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-013" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-013
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gate-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate driver
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Gate driver">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-014" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-014
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-015" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-015
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-016" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-016
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-017
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-018
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-019
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-020
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-021" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-021
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-022
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-023
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-024" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-024
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-025" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-025
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-026
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faults-and-resets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Faults and resets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Faults and resets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-027" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-027
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-028" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-028
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-029" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-029
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-030
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-031
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-032" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-032
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-033" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-033
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits-and-commissioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits and commissioning
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Limits and commissioning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-034
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-035" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-035
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-036" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-036
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-037" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-037
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-038" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-038
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-039" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-039
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-040
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-041" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-041
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#communication-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Communication errors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Communication errors">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-042" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-042
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-043" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-043
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-044" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-044
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-045" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-045
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-tmc9660-046" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-TMC9660-046
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/edit/main/docs/verification.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="verification">Verification<a class="headerlink" href="#verification" title="Permanent link">&para;</a></h1>
+<p><strong>Requirements traced to host tests; not verified on hardware; not certified.</strong></p>
+<p>Each requirement of this component, and the host tests that verify it. This page shows the links
+only. The results are in the <code>traceability</code> artifact of each CI run, read from that run.</p>
+<p>This page is generated from <code>docs/requirements.yml</code> and the tags in the tests; do not edit it.</p>
+<table>
+<thead>
+<tr>
+<th>Count</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requirements</td>
+<td>46</td>
+</tr>
+<tr>
+<td>Approved by a person</td>
+<td>0 of 46</td>
+</tr>
+<tr>
+<td>Safety requirements</td>
+<td>44</td>
+</tr>
+<tr>
+<td>With at least one linked test</td>
+<td>46</td>
+</tr>
+<tr>
+<td>Verified on hardware</td>
+<td>0 of 46 (not run)</td>
+</tr>
+</tbody>
+</table>
+<p>The hardware column says how a requirement can be shown there: <code>bench</code> by a measurement, <code>target</code> by the
+driver's calls on the microcontroller (no statement about the chip), <code>none</code> not at all.</p>
+<p>A link is a claim that the test proves the requirement; a reviewer decides whether it does. The host
+tests run against a model written from the datasheet, so a pass says nothing about a real chip.</p>
+<h2 id="matrix">Matrix<a class="headerlink" href="#matrix" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Linked tests</th>
+<th>Hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#req-tmc9660-001">REQ-TMC9660-001</a></td>
+<td>2</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-002">REQ-TMC9660-002</a></td>
+<td>3</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-003">REQ-TMC9660-003</a></td>
+<td>2</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-004">REQ-TMC9660-004</a></td>
+<td>3</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-005">REQ-TMC9660-005</a></td>
+<td>3</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-006">REQ-TMC9660-006</a></td>
+<td>1</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-007">REQ-TMC9660-007</a></td>
+<td>2</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-008">REQ-TMC9660-008</a></td>
+<td>3</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-009">REQ-TMC9660-009</a></td>
+<td>2</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-010">REQ-TMC9660-010</a></td>
+<td>1</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-011">REQ-TMC9660-011</a></td>
+<td>4</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-012">REQ-TMC9660-012</a></td>
+<td>3</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-013">REQ-TMC9660-013</a></td>
+<td>1</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-014">REQ-TMC9660-014</a></td>
+<td>2</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-015">REQ-TMC9660-015</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-016">REQ-TMC9660-016</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-017">REQ-TMC9660-017</a></td>
+<td>2</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-018">REQ-TMC9660-018</a></td>
+<td>5</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-019">REQ-TMC9660-019</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-020">REQ-TMC9660-020</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-021">REQ-TMC9660-021</a></td>
+<td>1</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-022">REQ-TMC9660-022</a></td>
+<td>3</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-023">REQ-TMC9660-023</a></td>
+<td>4</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-024">REQ-TMC9660-024</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-025">REQ-TMC9660-025</a></td>
+<td>6</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-026">REQ-TMC9660-026</a></td>
+<td>3</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-027">REQ-TMC9660-027</a></td>
+<td>3</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-028">REQ-TMC9660-028</a></td>
+<td>3</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-029">REQ-TMC9660-029</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-030">REQ-TMC9660-030</a></td>
+<td>2</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-031">REQ-TMC9660-031</a></td>
+<td>2</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-032">REQ-TMC9660-032</a></td>
+<td>3</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-033">REQ-TMC9660-033</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-034">REQ-TMC9660-034</a></td>
+<td>3</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-035">REQ-TMC9660-035</a></td>
+<td>2</td>
+<td>bench: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-036">REQ-TMC9660-036</a></td>
+<td>1</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-037">REQ-TMC9660-037</a></td>
+<td>1</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-038">REQ-TMC9660-038</a></td>
+<td>3</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-039">REQ-TMC9660-039</a></td>
+<td>1</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-040">REQ-TMC9660-040</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-041">REQ-TMC9660-041</a></td>
+<td>2</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-042">REQ-TMC9660-042</a></td>
+<td>4</td>
+<td>target: not run</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-043">REQ-TMC9660-043</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-044">REQ-TMC9660-044</a></td>
+<td>3</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-045">REQ-TMC9660-045</a></td>
+<td>4</td>
+<td>none</td>
+</tr>
+<tr>
+<td><a href="#req-tmc9660-046">REQ-TMC9660-046</a></td>
+<td>2</td>
+<td>target: not run</td>
+</tr>
+</tbody>
+</table>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-001">REQ-TMC9660-001<a class="headerlink" href="#req-tmc9660-001" title="Permanent link">&para;</a></h3>
+<p>The constructor is <code>noexcept</code>, stores the configuration, makes no port call and cannot fail.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Constructor does no I/O; every call returns NotInitialized before the start (<code>tests/test_parameter.cpp</code>)</li>
+<li>The constructor keeps the Config and calls nothing; a bad Config is never sent (<code>tests/test_requirements.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-002">REQ-TMC9660-002<a class="headerlink" href="#req-tmc9660-002" title="Permanent link">&para;</a></h3>
+<p><code>EnsureInitialized()</code> with an invalid <code>Config</code> returns <code>InvalidArgument</code> and makes no port call. An even device
+address is invalid for TMCL and register mode over UART.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A frame goes to another device, or a wait or limit is wrong.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Config validation rejects every out-of-range field (<code>tests/test_errors.cpp</code>)</li>
+<li>Start failures: bad Config sends nothing, wrong protocol, bus errors (<code>tests/test_parameter.cpp</code>)</li>
+<li>The constructor keeps the Config and calls nothing; a bad Config is never sent (<code>tests/test_requirements.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-003">REQ-TMC9660-003<a class="headerlink" href="#req-tmc9660-003" title="Permanent link">&para;</a></h3>
+<p>Before a successful start every call that needs the chip returns <code>NotInitialized</code> and sends nothing. No such call
+starts or resets the chip as a side effect.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A chip that was never checked is commanded.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Constructor does no I/O; every call returns NotInitialized before the start (<code>tests/test_parameter.cpp</code>)</li>
+<li>Deinitialize drops the pin and the driver refuses further calls (<code>tests/test_safety.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-004">REQ-TMC9660-004<a class="headerlink" href="#req-tmc9660-004" title="Permanent link">&para;</a></h3>
+<p><code>EnsureInitialized()</code> succeeds only when the chip answers the identity <code>0x544D0001</code> in the configured mode. A
+floating or garbled line is <code>NoDevice</code>, another identity is <code>DeviceIdMismatch</code>; the driver then stays uninitialised.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader, GetInfo; Parameter Mode Reference Manual rev 0, GetInfo; Register Mode
+  Reference Manual rev 0, MCC_INFO_CHIP</li>
+<li><strong>Safety requirement.</strong> If it fails: Another part, or nothing, is taken for the TMC9660 and commanded.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A chip of another type is DeviceIdMismatch at the end of the boot wait (<code>tests/test_start_edges.cpp</code>)</li>
+<li>A floating identity is NoDevice, another part's identity is DeviceIdMismatch (<code>tests/test_short_brake.cpp</code>)</li>
+<li>Identity mismatch in the bootloader (<code>tests/test_bootloader.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-005">REQ-TMC9660-005<a class="headerlink" href="#req-tmc9660-005" title="Permanent link">&para;</a></h3>
+<p>In parameter mode no write leaves the driver before exactly one TMCL frame layout has answered the read-only probe;
+otherwise the start returns <code>Refused</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, Communication; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A write lands on another parameter, for example a protection limit.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A configured layout the chip does not answer refuses the start; nothing is written (<code>tests/test_layout.cpp</code>)</li>
+<li>Auto refuses when both layouts are answered; an explicit one is then accepted (<code>tests/test_layout.cpp</code>)</li>
+<li>The probe sends reads only, and a bus failure in it is reported as such (<code>tests/test_layout.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-006">REQ-TMC9660-006<a class="headerlink" href="#req-tmc9660-006" title="Permanent link">&para;</a></h3>
+<p>A start never energises: it raises no DRV_EN, writes no commutation mode and sets no gate-driver enable.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The motor moves or the bridge conducts at power-on.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A start energises nothing, in every mode, with and without a hardware reset (<code>tests/test_requirements.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-007">REQ-TMC9660-007<a class="headerlink" href="#req-tmc9660-007" title="Permanent link">&para;</a></h3>
+<p>With <code>Config::hardware_reset</code> the start drives DRV_EN low before it pulses RSTN, waits for the wake-up, and fails
+when a pin cannot be driven.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Clock and Control Description; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The chip restarts with its gate driver enabled.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Hardware reset at start-up, with DRV_EN low first (<code>tests/test_parameter.cpp</code>)</li>
+<li>Hardware reset: a pin that cannot be driven or released fails the start (<code>tests/test_survivors.cpp</code>)</li>
+</ul>
+<h2 id="drive-enable">Drive enable<a class="headerlink" href="#drive-enable" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-008">REQ-TMC9660-008<a class="headerlink" href="#req-tmc9660-008" title="Permanent link">&para;</a></h3>
+<p><code>EnableDrive()</code> accepts only commutation modes 1 to the highest documented one; any other returns <code>InvalidArgument</code>
+and sends nothing.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, COMMUTATION_MODE</li>
+<li><strong>Safety requirement.</strong> If it fails: An undefined commutation mode drives the motor.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>COMMUTATION_MODE: only EnableDrive leaves System off; guards run before anything is energised
+  (<code>tests/test_parameter.cpp</code>)</li>
+<li>EnableDrive accepts every commutation mode up to the highest (<code>tests/test_safety.cpp</code>)</li>
+<li>Nothing is sent when an argument is invalid, on every bus (<code>tests/test_safety.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-009">REQ-TMC9660-009<a class="headerlink" href="#req-tmc9660-009" title="Permanent link">&para;</a></h3>
+<p><code>EnableDrive()</code> returns <code>DeviceFault</code> and energises nothing while <code>GENERAL_ERROR_FLAGS</code> or <code>GDRV_ERROR_FLAGS</code> is not
+zero, or cannot be read.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, GENERAL_ERROR_FLAGS and GDRV_ERROR_FLAGS; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A faulty power stage is switched on.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>COMMUTATION_MODE: only EnableDrive leaves System off; guards run before anything is energised
+  (<code>tests/test_parameter.cpp</code>)</li>
+<li>EnableDrive checks both fault words before it touches DRV_EN (<code>tests/test_requirements.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-010">REQ-TMC9660-010<a class="headerlink" href="#req-tmc9660-010" title="Permanent link">&para;</a></h3>
+<p><code>EnableDrive()</code> reads both flag words, then raises DRV_EN, then writes <code>COMMUTATION_MODE</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, DRV_EN; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The bridge is energised before the fault check.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>EnableDrive checks both fault words before it touches DRV_EN (<code>tests/test_requirements.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-011">REQ-TMC9660-011<a class="headerlink" href="#req-tmc9660-011" title="Permanent link">&para;</a></h3>
+<p>When a step of <code>EnableDrive()</code> fails after DRV_EN was asked for, the drive is stopped before the error is returned,
+also when the write may have reached the chip.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A failed call leaves the motor driven.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>EnableDrive drops DRV_EN again when any step fails (<code>tests/test_parameter.cpp</code>)</li>
+<li>EnableDrive: a DRV_EN that cannot be raised is dropped again (<code>tests/test_restart_mode.cpp</code>)</li>
+<li>EnableDrive: a failure after the COMMUTATION_MODE write stops the drive, no hook (<code>tests/test_stop_repeat.cpp</code>)</li>
+<li>EnableDrive: a failure after the COMMUTATION_MODE write stops the drive, with hook (<code>tests/test_stop_repeat.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-012">REQ-TMC9660-012<a class="headerlink" href="#req-tmc9660-012" title="Permanent link">&para;</a></h3>
+<p>Outside <code>EnableDrive()</code> no parameter-mode call leaves System off: <code>SetParam()</code> refuses a non-zero <code>COMMUTATION_MODE</code>
+and <code>ScriptDownload()</code> refuses a script that writes it, each sending nothing.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The motor is energised by a call that checks no fault flag.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>COMMUTATION_MODE: only EnableDrive leaves System off; guards run before anything is energised
+  (<code>tests/test_parameter.cpp</code>)</li>
+<li>ScriptDownload refuses SAP and AAP of COMMUTATION_MODE and sends nothing (<code>tests/test_hardening.cpp</code>)</li>
+<li>ScriptDownload still allows a stop and other parameters (<code>tests/test_hardening.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-013">REQ-TMC9660-013<a class="headerlink" href="#req-tmc9660-013" title="Permanent link">&para;</a></h3>
+<p>In register mode <code>WriteReg()</code> and <code>UpdateReg()</code> refuse to set an energising bit of <code>MCC_GDRV_HW</code> or
+<code>MCC_PWM_CONFIG</code>; only <code>GateDriverStart()</code> sets them.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Register Mode Reference Manual rev 0, MCC_GDRV_HW and MCC_PWM_CONFIG; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The bridge is enabled without the start-up checks.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the refused write never reaches the chip; the host tests count the frames</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Writes that energise the gate driver are refused outside GateDriverStart (<code>tests/test_register.cpp</code>)</li>
+</ul>
+<h2 id="gate-driver">Gate driver<a class="headerlink" href="#gate-driver" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-014">REQ-TMC9660-014<a class="headerlink" href="#req-tmc9660-014" title="Permanent link">&para;</a></h3>
+<p><code>GateDriverStart()</code> returns <code>InvalidArgument</code> and sends nothing when a configuration word does not fit its register.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Register Mode Reference Manual rev 0, MCC_GDRV registers</li>
+<li><strong>Safety requirement.</strong> If it fails: A truncated timing or protection word is applied.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the refused configuration never reaches the chip</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>GateDriverStart: invalid configuration sends nothing, a bus failure never leaves the outputs on
+  (<code>tests/test_register.cpp</code>)</li>
+<li>GateDriverStart: the protection words must fit their registers (<code>tests/test_gate_driver.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-015">REQ-TMC9660-015<a class="headerlink" href="#req-tmc9660-015" title="Permanent link">&para;</a></h3>
+<p><code>GateDriverStart()</code> returns <code>DeviceFault</code> without writing or clearing anything when a gate-driver fault or
+undervoltage is latched (bootstrap flags excepted), and leaves the drive off.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Register Mode Reference Manual rev 0, MCC_GDRV_STATUS and MCC_GDRV_FAULT</li>
+<li><strong>Safety requirement.</strong> If it fails: A start overrides a fault and destroys its evidence.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a latched gate-driver fault cannot be made safely on request</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>GateDriverStart ignores the bootstrap flags and starts after the evidence is cleared
+  (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart refuses a latched status bit and leaves the evidence in place (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart: MCC_GDRV_FAULT bits 3:0, 19:16, 29 and 31 refuse, the others do not
+  (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart: every MCC_GDRV_STATUS bit but the bootstrap flags refuses the start
+  (<code>tests/test_gate_driver.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-016">REQ-TMC9660-016<a class="headerlink" href="#req-tmc9660-016" title="Permanent link">&para;</a></h3>
+<p>After the bootstrap wait <code>GateDriverStart()</code> enables fault reporting and protection and reads both back; a mismatch,
+or a fault that latches during the start, is an error.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Register Mode Reference Manual rev 0, Protection Setup; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The stage runs without its overcurrent and short protection.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a shorted bridge is destructive; needs a fault-injection fixture</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>GateDriverStart refuses a condition that latches again after the clear (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart: STATUS_EN and PROT_EN are written after the bootstrap settle time
+  (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart: a protection word the chip does not keep is VerifyFailed and switches off
+  (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart: a trip right after the protections are on is DeviceFault and off (<code>tests/test_gate_driver.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-017">REQ-TMC9660-017<a class="headerlink" href="#req-tmc9660-017" title="Permanent link">&para;</a></h3>
+<p>Any failure after <code>GateDriverStart()</code> has begun to write ends with the drive switched off.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A half-configured bridge stays enabled.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a bus failure at a chosen step cannot be made on the rig</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>GateDriverStart: a pin that cannot be driven stops the start and switches off (<code>tests/test_gate_driver.cpp</code>)</li>
+<li>GateDriverStart: whichever transfer fails, the stage ends switched off (<code>tests/test_gate_driver.cpp</code>)</li>
+</ul>
+<h2 id="stop">Stop<a class="headerlink" href="#stop" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-018">REQ-TMC9660-018<a class="headerlink" href="#req-tmc9660-018" title="Permanent link">&para;</a></h3>
+<p><code>DisableDrive()</code> is never refused: in every state, also before a start and after a reset, it drives DRV_EN low and
+then sends the stop of the protocol last proved.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, DRV_EN; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The motor cannot be stopped.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Deinitialize before any start still drops the pin (<code>tests/test_stop_paths.cpp</code>)</li>
+<li>DisableDrive in every mode and under every single bus failure always drops the pin (<code>tests/test_safety.cpp</code>)</li>
+<li>DisableDrive is never refused (<code>tests/test_parameter.cpp</code>)</li>
+<li>DisableDrive on SPI with an unseen reset: the stop is sent and confirmed (<code>tests/test_stop_paths.cpp</code>)</li>
+<li>SPI: the stops send their command first, never a probe in front of it (<code>tests/test_restart_mode.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-019">REQ-TMC9660-019<a class="headerlink" href="#req-tmc9660-019" title="Permanent link">&para;</a></h3>
+<p>A stop whose frame or reply fails is sent once more; in register mode both energising registers are then read back
+and <code>VerifyFailed</code> is returned if one is still set.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A lost stop is reported as done.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a lost frame at a chosen step cannot be made reliably</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>No DRV_EN hook: a stop whose frame is lost is sent again, SPI and UART (<code>tests/test_stop_repeat.cpp</code>)</li>
+<li>Register-mode stop: a failed read-back is reported, whichever word (<code>tests/test_restart_mode.cpp</code>)</li>
+<li>Register-mode stop: two lost writes in a row are an error, the next enable is cleared (<code>tests/test_idle_pwm.cpp</code>)</li>
+<li>With a DRV_EN hook a lost stop frame is sent again too (<code>tests/test_stop_repeat.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-020">REQ-TMC9660-020<a class="headerlink" href="#req-tmc9660-020" title="Permanent link">&para;</a></h3>
+<p>Without a DRV_EN hook the parameter-mode stop returns <code>Ok</code> only when <code>IDLE_MOTOR_PWM_BEHAVIOR</code> reads 1, setting it
+first when needed.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, System Off and IDLE_MOTOR_PWM_BEHAVIOR</li>
+<li><strong>Safety requirement.</strong> If it fails: System off keeps the PWM active and the stop says done.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> needs a board without a DRV_EN connection and a scope on the bridge</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>No DRV_EN hook: a chip that keeps IDLE_MOTOR_PWM_BEHAVIOR at 0 fails the stop (<code>tests/test_idle_pwm.cpp</code>)</li>
+<li>No DRV_EN hook: a stop is never Ok while the PWM may still be driven, SPI and UART (<code>tests/test_idle_pwm.cpp</code>)</li>
+<li>No DRV_EN hook: the stop switches the PWM off though IDLE_MOTOR_PWM_BEHAVIOR was 0 (<code>tests/test_idle_pwm.cpp</code>)</li>
+<li>The stop forces IDLE_MOTOR_PWM_BEHAVIOR to 1 even when the Config allows 0 (<code>tests/test_idle_pwm.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-021">REQ-TMC9660-021<a class="headerlink" href="#req-tmc9660-021" title="Permanent link">&para;</a></h3>
+<p><code>SetParam(IDLE_MOTOR_PWM_BEHAVIOR, 0)</code> returns <code>Refused</code> unless <code>Config::allow_pwm_in_system_off</code> is set.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, IDLE_MOTOR_PWM_BEHAVIOR; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A later stop without DRV_EN leaves the PWM running.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>SetParam(IDLE_MOTOR_PWM_BEHAVIOR, 0) is Refused unless the Config allows it (<code>tests/test_idle_pwm.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-022">REQ-TMC9660-022<a class="headerlink" href="#req-tmc9660-022" title="Permanent link">&para;</a></h3>
+<p>Without a DRV_EN hook, a stop that cannot address what the chip runs (no proved protocol, or a bootloader that no
+longer answers) does not return <code>Ok</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The caller believes the motor is stopped while an application drives it.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> needs a board without a DRV_EN connection and an unseen restart</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>No DRV_EN hook and no proved protocol: DisableDrive() is not a silent Ok (<code>tests/test_restart_mode.cpp</code>)</li>
+<li>No DRV_EN hook, bootloader adopted: the stop checks the bootloader still runs (<code>tests/test_start_follow.cpp</code>)</li>
+<li>No hook, bootloader adopted, unseen restart into an application: stop, then recover (<code>tests/test_start_edges.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-023">REQ-TMC9660-023<a class="headerlink" href="#req-tmc9660-023" title="Permanent link">&para;</a></h3>
+<p><code>Deinitialize()</code> sends the full stop in every state and leaves the driver uninitialised.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The drive stays on after the application gave the driver up.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Deinitialize after UnexpectedReset drops DRV_EN and stops, SPI parameter mode (<code>tests/test_stop_paths.cpp</code>)</li>
+<li>Deinitialize after UnexpectedReset drops DRV_EN and stops, UART parameter mode (<code>tests/test_stop_paths.cpp</code>)</li>
+<li>Deinitialize after UnexpectedReset drops DRV_EN and zeroes the enables, register SPI
+  (<code>tests/test_stop_paths.cpp</code>)</li>
+<li>Deinitialize drops the pin and the driver refuses further calls (<code>tests/test_safety.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-024">REQ-TMC9660-024<a class="headerlink" href="#req-tmc9660-024" title="Permanent link">&para;</a></h3>
+<p><code>MotorStop()</code> sends the motor stop without a probe or canary read in front of it, and once more when it fails.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, MST; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The stop is held back by a check that fails.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the order of the frames is not visible without a bus analyser</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>MotorStop is never gated by a probe or a mode flag (<code>tests/test_safety.cpp</code>)</li>
+<li>MotorStop on SPI with an unseen reset and a chip that ignores the first command (<code>tests/test_stop_paths.cpp</code>)</li>
+<li>SPI: the stops send their command first, never a probe in front of it (<code>tests/test_restart_mode.cpp</code>)</li>
+<li>UART: MotorStop after a late reply is confirmed by its repeat (<code>tests/test_stop_repeat.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-025">REQ-TMC9660-025<a class="headerlink" href="#req-tmc9660-025" title="Permanent link">&para;</a></h3>
+<p><code>ShortBrake()</code> never raises DRV_EN. It brakes (low-side FETs on) only when DRV_EN is high and <code>GDRV_ERROR_FLAGS</code>
+reads zero; in every other state it coasts with the full stop and says which it did.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, COMMUTATION_MODE; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The caller is told the motor is braked while it coasts, or the bridge is
+  enabled by a stop.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>After a restart with a hardware reset, DRV_EN is known low: ShortBrake coasts (<code>tests/test_short_brake.cpp</code>)</li>
+<li>ShortBrake outside parameter mode coasts: a stop is never refused (<code>tests/test_short_brake.cpp</code>)</li>
+<li>ShortBrake with DRV_EN high brakes and leaves the pin alone (<code>tests/test_short_brake.cpp</code>)</li>
+<li>ShortBrake with DRV_EN low never raises it and reports coast (<code>tests/test_short_brake.cpp</code>)</li>
+<li>ShortBrake with a latched gate-driver flag coasts: mode 0, DRV_EN low (<code>tests/test_short_brake.cpp</code>)</li>
+<li>ShortBrake: a lost write is followed by the full stop; other modes send nothing (<code>tests/test_short_brake.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-026">REQ-TMC9660-026<a class="headerlink" href="#req-tmc9660-026" title="Permanent link">&para;</a></h3>
+<p><code>IsDriveOff()</code> answers from what the chip reads back: <code>COMMUTATION_MODE</code> 0 in parameter mode, both energising
+registers clear in register mode.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A running drive is reported off.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>IsDriveOff in parameter mode reads COMMUTATION_MODE (<code>tests/test_short_brake.cpp</code>)</li>
+<li>IsDriveOff in register mode proves both energising registers clear (<code>tests/test_short_brake.cpp</code>)</li>
+<li>IsDriveOff needs an initialised driver in both modes (<code>tests/test_short_brake.cpp</code>)</li>
+</ul>
+<h2 id="faults-and-resets">Faults and resets<a class="headerlink" href="#faults-and-resets" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-027">REQ-TMC9660-027<a class="headerlink" href="#req-tmc9660-027" title="Permanent link">&para;</a></h3>
+<p>In parameter mode over SPI a <code>FIRST_CMD</code> status is <code>UnexpectedReset</code>: the driver becomes uninitialised and writes
+nothing more.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, SPI status</li>
+<li><strong>Safety requirement.</strong> If it fails: A write reaches a chip that lost its configuration.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A chip restart between the command and its reply request is seen (<code>tests/test_safety.cpp</code>)</li>
+<li>Parameter mode over SPI: after an unseen reset no call writes (<code>tests/test_safety.cpp</code>)</li>
+<li>Unseen reset over SPI: no write follows, the driver becomes uninitialised (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-028">REQ-TMC9660-028<a class="headerlink" href="#req-tmc9660-028" title="Permanent link">&para;</a></h3>
+<p>In parameter mode over UART a lost canary variable is <code>UnexpectedReset</code>, and the write that was about to be sent is
+not sent.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision (ambiguity A7)</li>
+<li><strong>Safety requirement.</strong> If it fails: A write reaches a chip that lost its configuration.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig uses SPI</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Parameter mode over UART: the canary stops every write after an unseen reset (<code>tests/test_safety.cpp</code>)</li>
+<li>UART canary: a failed canary read is its own error, not a reset (<code>tests/test_hardening.cpp</code>)</li>
+<li>Unseen reset over UART: the canary stops the write (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-029">REQ-TMC9660-029<a class="headerlink" href="#req-tmc9660-029" title="Permanent link">&para;</a></h3>
+<p>In register mode over SPI a boot bit or a jumped datagram counter is <code>UnexpectedReset</code> and no write follows.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Register Mode Reference Manual rev 0, SPI reply</li>
+<li><strong>Safety requirement.</strong> If it fails: A write reaches a chip that lost its configuration.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig runs parameter mode</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Register SPI: a jump of the datagram counter is seen on every datagram of a call (<code>tests/test_hardening.cpp</code>)</li>
+<li>Register SPI: a lost datagram or a stray boot bit is a reset (<code>tests/test_register.cpp</code>)</li>
+<li>Register SPI: a reset between the baseline datagram and the next one is seen (<code>tests/test_survivors.cpp</code>)</li>
+<li>Register mode over SPI: after an unseen reset no write follows (<code>tests/test_safety.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-030">REQ-TMC9660-030<a class="headerlink" href="#req-tmc9660-030" title="Permanent link">&para;</a></h3>
+<p>With <code>Config::faultn_is_reset</code>, FAULTN low outside the bootloader is <code>UnexpectedReset</code> in <code>Service()</code> and before a
+register-mode UART write.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, FAULTN; design decision (A18)</li>
+<li><strong>Safety requirement.</strong> If it fails: A fault or restart goes unnoticed.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Register UART writes consult FAULTN when asked to; the stop does not (<code>tests/test_hardening.cpp</code>)</li>
+<li>Service: FAULTN and the heartbeat read (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-031">REQ-TMC9660-031<a class="headerlink" href="#req-tmc9660-031" title="Permanent link">&para;</a></h3>
+<p><code>Service()</code> returns <code>UnexpectedReset</code> when <code>WATCHDOG_EVENT</code> appears that was not set at the start.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, GENERAL_ERROR_FLAGS</li>
+<li><strong>Safety requirement.</strong> If it fails: A watchdog restart goes unnoticed.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a watchdog reset cannot be provoked from outside without a script</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A WATCHDOG_EVENT that was already set at the start is not a new reset (<code>tests/test_hardening.cpp</code>)</li>
+<li>Service sees a watchdog reset through WATCHDOG_EVENT when the canary is off (<code>tests/test_hardening.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-032">REQ-TMC9660-032<a class="headerlink" href="#req-tmc9660-032" title="Permanent link">&para;</a></h3>
+<p>In the bootloader over SPI a session-start or resumed status is <code>UnexpectedReset</code>, its data is not returned and no
+write follows.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader status</li>
+<li><strong>Safety requirement.</strong> If it fails: Stale data is used, or a word is written after a restart.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig runs parameter mode</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Bootloader SPI: a command with an effect is not sent first after an unseen reset (<code>tests/test_survivors.cpp</code>)</li>
+<li>Bootloader SPI: a read after an unseen reset is UnexpectedReset, not data (<code>tests/test_stop_repeat.cpp</code>)</li>
+<li>Bootloader SPI: a write after an unseen reset is not executed (<code>tests/test_hardening.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-033">REQ-TMC9660-033<a class="headerlink" href="#req-tmc9660-033" title="Permanent link">&para;</a></h3>
+<p>A start of the application whose write may have reached the chip is followed: the driver adopts the application,
+stays in the bootloader that still answers, or speaks the application protocol for later stops.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader, START_MOTOR_CTRL; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A running application cannot be stopped.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> needs a reply lost at exactly the start write</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A start whose reply is late on UART: the driver follows it, no silent stop (<code>tests/test_start_follow.cpp</code>)</li>
+<li>A start whose transfer fails on SPI or UART: the driver follows it, no silent stop (<code>tests/test_start_follow.cpp</code>)</li>
+<li>BlStartApplication: an application that does not identify itself is not adopted (<code>tests/test_hardening.cpp</code>)</li>
+<li>Boot-mode word written with START already set: a start, under either reading (A24) (<code>tests/test_start_follow.cpp</code>)</li>
+</ul>
+<h2 id="limits-and-commissioning">Limits and commissioning<a class="headerlink" href="#limits-and-commissioning" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-034">REQ-TMC9660-034<a class="headerlink" href="#req-tmc9660-034" title="Permanent link">&para;</a></h3>
+<p><code>SetParam()</code> checks access, motor number, range and coded values against the parameter table; a bad one returns
+<code>InvalidArgument</code> and sends nothing.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, parameter tables</li>
+<li><strong>Safety requirement.</strong> If it fails: A current, voltage or speed limit is set to a wrong value.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Every parameter of Table 57 is reachable and validated (<code>tests/test_parameter.cpp</code>)</li>
+<li>Nothing is sent when an argument is invalid, on every bus (<code>tests/test_safety.cpp</code>)</li>
+<li>SetParam and GetParam: round trip, signs, validation sends nothing (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-035">REQ-TMC9660-035<a class="headerlink" href="#req-tmc9660-035" title="Permanent link">&para;</a></h3>
+<p><code>SetParam(MOTOR_TYPE)</code> and <code>FactoryDefault()</code> are refused while <code>COMMUTATION_MODE</code> is not 0; <code>FactoryDefault()</code> also
+needs <code>confirm</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, MOTOR_TYPE and FactoryDefault; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The motor model changes while the bridge drives it.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>COMMUTATION_MODE: only EnableDrive leaves System off; guards run before anything is energised
+  (<code>tests/test_parameter.cpp</code>)</li>
+<li>RamDebug, I/O, reference search, stored settings (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-036">REQ-TMC9660-036<a class="headerlink" href="#req-tmc9660-036" title="Permanent link">&para;</a></h3>
+<p><code>BlWriteConfig()</code> and <code>BlStartApplication()</code> refuse to start with a reserved boot mode or a clock other than 40 MHz,
+and write nothing.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader, Configuration</li>
+<li><strong>Safety requirement.</strong> If it fails: An application starts with wrong timing.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig does not write the boot configuration</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>BlWriteConfig refuses an unsafe start and writes nothing (<code>tests/test_bootloader.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-037">REQ-TMC9660-037<a class="headerlink" href="#req-tmc9660-037" title="Permanent link">&para;</a></h3>
+<p><code>BlWriteConfig()</code> changes the LDO configuration only with <code>allow_ldo_change</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader, Configuration</li>
+<li><strong>Safety requirement.</strong> If it fails: A supply voltage is changed and parts on the board are damaged.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a wrong LDO voltage can damage the rig</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>BlWriteConfig: LDO changes need allow_ldo_change (<code>tests/test_bootloader.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-038">REQ-TMC9660-038<a class="headerlink" href="#req-tmc9660-038" title="Permanent link">&para;</a></h3>
+<p><code>BlWriteConfig()</code> writes the boot-mode word last, after every other word read back as written and, for a start, the
+PLL reads locked.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Bootloader, Configuration; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The application starts from a half-written configuration.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig does not write the boot configuration</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>BlWriteConfig does not start the application while the PLL reads as unlocked (<code>tests/test_bootloader.cpp</code>)</li>
+<li>BlWriteConfig: a read-back mismatch stops before the boot-mode word (<code>tests/test_bootloader.cpp</code>)</li>
+<li>BlWriteConfig: the PLL must lock after a clock change (<code>tests/test_bootloader.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-039">REQ-TMC9660-039<a class="headerlink" href="#req-tmc9660-039" title="Permanent link">&para;</a></h3>
+<p>The driver never writes OTP or the configuration bank through <code>BlWrite32()</code>, and exposes no OTP burn.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, OTP and Errata; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The part is permanently misconfigured.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the refused write never reaches the chip</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>OTP and the configuration bank are never written through BlWrite32 (<code>tests/test_bootloader.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-040">REQ-TMC9660-040<a class="headerlink" href="#req-tmc9660-040" title="Permanent link">&para;</a></h3>
+<p><code>ReturnToBootloader()</code> stops the drive first and sends <code>Boot</code> only after <code>COMMUTATION_MODE</code> reads 0.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, Errata, erratum 3</li>
+<li><strong>Safety requirement.</strong> If it fails: The chip reboots with the bridge energised.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig does not leave parameter mode</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Boot is not sent when the chip acknowledges the stop but stays on (erratum 3) (<code>tests/test_safety.cpp</code>)</li>
+<li>Boot with the system on never reaches the chip (<code>tests/test_safety.cpp</code>)</li>
+<li>ReturnToBootloader: a stop whose pin write fails sends no Boot (<code>tests/test_restart_mode.cpp</code>)</li>
+<li>ReturnToBootloader: system off first, then Boot, then the bootloader answers (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-041">REQ-TMC9660-041<a class="headerlink" href="#req-tmc9660-041" title="Permanent link">&para;</a></h3>
+<p><code>PowerDown()</code> stops the drive first and sends no power-down command when that stop failed or saw a reset.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, power down; design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The chip is put to sleep with the bridge driven.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig cannot make the stop fail</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>PowerDown does not go on after a stop that failed (<code>tests/test_survivors.cpp</code>)</li>
+<li>PowerDown switches off first and leaves the driver uninitialised (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h2 id="communication-errors">Communication errors<a class="headerlink" href="#communication-errors" title="Permanent link">&para;</a></h2>
+<h3 id="req-tmc9660-042">REQ-TMC9660-042<a class="headerlink" href="#req-tmc9660-042" title="Permanent link">&para;</a></h3>
+<p>A failing port call is returned as <code>Bus</code> or <code>Timeout</code>, and a call that fails returns no value.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A zero or stale value is taken as measured.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A failed transfer is Bus and the call returns no value (<code>tests/test_requirements.cpp</code>)</li>
+<li>Register-mode bus failures are reported and keep the driver usable (<code>tests/test_register.cpp</code>)</li>
+<li>Result carries a value only on success (<code>tests/test_errors.cpp</code>)</li>
+<li>UART replies: timeout, fault, bad checksum, wrong address (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-043">REQ-TMC9660-043<a class="headerlink" href="#req-tmc9660-043" title="Permanent link">&para;</a></h3>
+<p>A reply with a wrong checksum, address, host or echoed command is <code>BadReply</code> or <code>Crc</code> and its value is discarded.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> 19-101926 rev 1, UART framing; Parameter Mode Reference Manual rev 0, reply format</li>
+<li><strong>Safety requirement.</strong> If it fails: A corrupted or foreign value is used.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a corrupted reply cannot be injected on the rig</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A UART reply from another host or another address is rejected (<code>tests/test_hardening.cpp</code>)</li>
+<li>A reply that echoes another command is BadReply, on SPI and UART (<code>tests/test_hardening.cpp</code>)</li>
+<li>Bootloader UART: CRC error, timeout, bus fault, wrong address (<code>tests/test_bootloader.cpp</code>)</li>
+<li>UART replies: timeout, fault, bad checksum, wrong address (<code>tests/test_parameter.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-044">REQ-TMC9660-044<a class="headerlink" href="#req-tmc9660-044" title="Permanent link">&para;</a></h3>
+<p>Over SPI only the reply request is repeated, at most <code>spi_reply_retries</code> times, then <code>Busy</code>; a command is never sent
+twice by a retry.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, SPI status; 19-101926 rev 1, Bootloader status</li>
+<li><strong>Safety requirement.</strong> If it fails: A command with an effect runs twice.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> a busy chip cannot be provoked on request</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Bootloader SPI: BUSY never repeats the command, the model counts executions (<code>tests/test_survivors.cpp</code>)</li>
+<li>SPI replies: NOT_READY and CHECKSUM_ERROR repeat only the reply request (<code>tests/test_parameter.cpp</code>)</li>
+<li>The reply request is repeated spi_reply_retries times and no more (<code>tests/test_safety.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-045">REQ-TMC9660-045<a class="headerlink" href="#req-tmc9660-045" title="Permanent link">&para;</a></h3>
+<p>On UART, after a failed exchange the line is drained before the next request (a stop is sent first); when the drain
+fails nothing is sent.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A late reply answers the next request.</li>
+<li><strong>Code:</strong> <code>src/tmc9660.ipp</code></li>
+<li><strong>Not shown on hardware:</strong> the rig uses SPI</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A corrupted reply also resynchronises before the next request (<code>tests/test_resync.cpp</code>)</li>
+<li>A drain that fails leaves the line dirty: no stale reply answers a later read (<code>tests/test_resync.cpp</code>)</li>
+<li>A late reply does not shift the next read, with a port that does not flush (<code>tests/test_resync.cpp</code>)</li>
+<li>UART: DisableDrive after a failed exchange sends the stop first, parameter mode (<code>tests/test_idle_pwm.cpp</code>)</li>
+</ul>
+<h3 id="req-tmc9660-046">REQ-TMC9660-046<a class="headerlink" href="#req-tmc9660-046" title="Permanent link">&para;</a></h3>
+<p>An error status of the chip is returned as <code>Nack</code> and kept for <code>GetLastReply()</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Parameter Mode Reference Manual rev 0, TMCL status codes</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Nack: the chip's error status is reported and kept (<code>tests/test_parameter.cpp</code>)</li>
+<li>Register SPI: a failed request status is Nack (<code>tests/test_hardening.cpp</code>)</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../testing/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Testing and CI">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Testing and CI
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../diagrams/" class="md-footer__link md-footer__link--next" aria-label="Next: Figures">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Figures
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      
+<div class="md-copyright kb-footer">
+  <nav class="kb-footer__links" aria-label="Kokeb Labs">
+    <a href="https://kokeb-labs.github.io/">Kokeb Labs docs</a>
+    <a href="https://github.com/kokeb-labs-drivers">GitHub organisation</a>
+    
+      <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660">Source</a>
+      <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/issues">Report an issue</a>
+      <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/blob/main/LICENSE">License</a>
+    
+  </nav>
+  
+    <div class="md-copyright__highlight">Copyright (c) 2026 Kokeb Labs</div>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/kokeb-labs-drivers" target="_blank" rel="noopener" title="Kokeb Labs on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+  
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+    <script defer src="../assets/kokeb/kb-learn.js"></script><script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+          more(w);
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
+  </body>
+</html>
