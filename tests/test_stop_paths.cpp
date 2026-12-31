@@ -46,6 +46,7 @@ void RestartIntoEnergisedRegister(R& r) {
 
 // --- R1-1: Deinitialize after a reset report must still stop -------------------------------------
 
+// Verifies: REQ-TMC9660-023
 TEST_CASE("Deinitialize after UnexpectedReset drops DRV_EN and stops, SPI parameter mode") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -64,6 +65,7 @@ TEST_CASE("Deinitialize after UnexpectedReset drops DRV_EN and stops, SPI parame
   CHECK_EQ(r.state.chip.ParamValue(4U), 0);
 }
 
+// Verifies: REQ-TMC9660-023
 TEST_CASE("Deinitialize after UnexpectedReset drops DRV_EN and stops, UART parameter mode") {
   UartFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -79,6 +81,7 @@ TEST_CASE("Deinitialize after UnexpectedReset drops DRV_EN and stops, UART param
   CHECK_EQ(r.state.chip.ParamValue(4U), 0);
 }
 
+// Verifies: REQ-TMC9660-023
 TEST_CASE("Deinitialize after UnexpectedReset drops DRV_EN and zeroes the enables, register SPI") {
   SpiFullRig r(Phase::Register, Cfg(Mode::Register));
   REQUIRE(r.Start());
@@ -106,6 +109,7 @@ TEST_CASE("Deinitialize after a reset nobody noticed stops the chip, register UA
   CHECK_EQ(r.state.chip.RegValue(regs::MCC_PWM_CONFIG) & kPwmOn, 0U);
 }
 
+// Verifies: REQ-TMC9660-018
 TEST_CASE("Deinitialize before any start still drops the pin") {
   SpiFullRig r(Phase::Parameter, Cfg());
   r.state.chip.SetDrvEn(true);
@@ -118,6 +122,7 @@ TEST_CASE("Deinitialize before any start still drops the pin") {
 
 // --- R1-8: stops on SPI with a reset pending ----------------------------------------------------
 
+// Verifies: REQ-TMC9660-018
 TEST_CASE("DisableDrive on SPI with an unseen reset: the stop is sent and confirmed") {
   // The chip ignores the command that carries FIRST_CMD (the pessimistic reading of "the initial
   // datagram"): the stop must be sent again and answered.
@@ -144,6 +149,7 @@ TEST_CASE("MotorStop on SPI with an unseen reset: MST reaches the chip") {
   CHECK_EQ(r.state.chip.last_cmd, static_cast<uint8_t>(Tmcl::Mst));
 }
 
+// Verifies: REQ-TMC9660-024
 TEST_CASE("MotorStop on SPI with an unseen reset and a chip that ignores the first command") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());

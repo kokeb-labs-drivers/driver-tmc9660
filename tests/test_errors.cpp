@@ -127,6 +127,7 @@ TEST_CASE("ToString names every value; an unknown value is named Unknown") {
   }
 }
 
+// Verifies: REQ-TMC9660-042
 TEST_CASE("Result carries a value only on success") {
   const auto ok = Result<int>::Success(5);
   CHECK(ok.ok());
@@ -140,6 +141,7 @@ TEST_CASE("Result carries a value only on success") {
   CHECK_EQ(Result<void>::Failure(Error::Refused).error, Error::Refused);
 }
 
+// Verifies: REQ-TMC9660-002
 TEST_CASE("Config validation rejects every out-of-range field") {
   Config c{};
   CHECK_EQ(Validate(c), Error::Ok);

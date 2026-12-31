@@ -18,6 +18,7 @@ constexpr uint32_t kEnergise = 0x0300'080FU;
 constexpr uint32_t kPwmEn = 0x0000'0F01U;
 } // namespace
 
+// Verifies: REQ-TMC9660-015
 TEST_CASE("GateDriverStart refuses a latched status bit and leaves the evidence in place") {
   SpiFullRig r(Phase::Register, Cfg());
   REQUIRE(r.Start());
@@ -30,6 +31,7 @@ TEST_CASE("GateDriverStart refuses a latched status bit and leaves the evidence 
   CHECK_EQ(r.state.chip.RegValue(regs::MCC_GDRV_HW) & kEnergise, 0U);
 }
 
+// Verifies: REQ-TMC9660-016
 TEST_CASE("GateDriverStart refuses a condition that latches again after the clear") {
   SpiFullRig r(Phase::Register, Cfg());
   REQUIRE(r.Start());
@@ -51,6 +53,7 @@ TEST_CASE("GateDriverStart refuses a latched fault word and an undervoltage stat
   }
 }
 
+// Verifies: REQ-TMC9660-015
 TEST_CASE("GateDriverStart ignores the bootstrap flags and starts after the evidence is cleared") {
   SpiFullRig r(Phase::Register, Cfg());
   REQUIRE(r.Start());
@@ -88,6 +91,7 @@ TEST_CASE(
   CHECK_EQ(d.state.chip.RegValue(regs::MCC_GDRV_PROT_EN), 0xAFFF'FFFFU);
 }
 
+// Verifies: REQ-TMC9660-014
 TEST_CASE("GateDriverStart: the protection words must fit their registers") {
   SpiFullRig r(Phase::Register, Cfg());
   REQUIRE(r.Start());
@@ -110,6 +114,7 @@ TEST_CASE("GateDriverStart: the protection words must fit their registers") {
   CHECK_EQ(r.state.transfers, n);
 }
 
+// Verifies: REQ-TMC9660-016
 TEST_CASE(
     "GateDriverStart: a protection word the chip does not keep is VerifyFailed and switches off") {
   for (const RegAddr a : {regs::MCC_GDRV_PROT_EN, regs::MCC_GDRV_STATUS_EN}) {
@@ -135,6 +140,7 @@ TEST_CASE(
   CHECK_EQ(r.state.chip.RegValue(regs::MCC_PWM_CONFIG) & kPwmEn, 0U);
 }
 
+// Verifies: REQ-TMC9660-017
 TEST_CASE("GateDriverStart: whichever transfer fails, the stage ends switched off") {
   bool saw_ok = false;
   for (int k = 0; k < 120; ++k) {
@@ -161,6 +167,7 @@ TEST_CASE("GateDriverStart: whichever transfer fails, the stage ends switched of
   CHECK(saw_ok);
 }
 
+// Verifies: REQ-TMC9660-017
 TEST_CASE("GateDriverStart: a pin that cannot be driven stops the start and switches off") {
   SpiFullRig r(Phase::Register, Cfg());
   REQUIRE(r.Start());
@@ -173,6 +180,7 @@ TEST_CASE("GateDriverStart: a pin that cannot be driven stops the start and swit
 
 // --- m4: the masks of the latched-evidence check, bit by bit ------------------------------------
 
+// Verifies: REQ-TMC9660-015
 TEST_CASE("GateDriverStart: every MCC_GDRV_STATUS bit but the bootstrap flags refuses the start") {
   constexpr uint32_t kBootstrap = 0x0000'F000U; // RM p.140: charge state, not a fault
   for (unsigned bit = 0U; bit < 32U; ++bit) {
@@ -194,6 +202,7 @@ TEST_CASE("GateDriverStart: every MCC_GDRV_STATUS bit but the bootstrap flags re
   }
 }
 
+// Verifies: REQ-TMC9660-015
 TEST_CASE("GateDriverStart: MCC_GDRV_FAULT bits 3:0, 19:16, 29 and 31 refuse, the others do not") {
   constexpr uint32_t kRefuse = 0xA00F'000FU; // active faults and the UVLO status bits
   for (unsigned bit = 0U; bit < 32U; ++bit) {
@@ -224,6 +233,7 @@ TEST_CASE("GateDriverStart: CHOP is 1 when the gate driver is enabled, then the 
   CHECK_EQ(r.state.chip.RegValue(regs::MCC_PWM_CONFIG) & 7U, 5U);
 }
 
+// Verifies: REQ-TMC9660-016
 TEST_CASE("GateDriverStart: STATUS_EN and PROT_EN are written after the bootstrap settle time") {
   Config cfg = Cfg();
   cfg.settle_us = 123'456U;
@@ -236,6 +246,7 @@ TEST_CASE("GateDriverStart: STATUS_EN and PROT_EN are written after the bootstra
 
 // --- m6: a protection that trips at once is not an Ok start -------------------------------------
 
+// Verifies: REQ-TMC9660-016
 TEST_CASE("GateDriverStart: a trip right after the protections are on is DeviceFault and off") {
   SpiFullRig r(Phase::Register, Cfg());
   REQUIRE(r.Start());

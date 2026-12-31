@@ -12,8 +12,15 @@ version bump (a minor bump before 1.0).
   missing hook and never called. A port with such a member under a hook's name must correct its signature or rename
   it.
 
+### Added
+
+- Requirements of the safety-relevant behaviour in `docs/requirements.yml` (all proposed), traced to host tests
+  (`docs/verification.md`), and a bench test for a real chip (`examples/esp32`, not yet run).
+
 ### Fixed
 
+- `ShortBrake()` after a restart with `Config::hardware_reset` reported `ShortBrake` while the motor coasted: the reset
+  pulse drove DRV_EN low without the driver recording it. It now returns `Coast`.
 - `ScriptDownload()` over UART with `Config::uart_canary` on (the default) failed with `Nack`: the canary read before
   each instruction was stored in the script and answered "loaded". The canary is now read once, after the download.
 

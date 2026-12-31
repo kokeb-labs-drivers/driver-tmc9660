@@ -40,6 +40,7 @@ Error ParamWrite(Drv& d, int which) {
 
 } // namespace
 
+// Verifies: REQ-TMC9660-027
 TEST_CASE("Parameter mode over SPI: after an unseen reset no call writes") {
   for (int which = 0; which < 8; ++which) {
     SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -53,6 +54,7 @@ TEST_CASE("Parameter mode over SPI: after an unseen reset no call writes") {
   }
 }
 
+// Verifies: REQ-TMC9660-028
 TEST_CASE("Parameter mode over UART: the canary stops every write after an unseen reset") {
   for (int which = 0; which < 8; ++which) {
     UartFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -66,6 +68,7 @@ TEST_CASE("Parameter mode over UART: the canary stops every write after an unsee
   }
 }
 
+// Verifies: REQ-TMC9660-029
 TEST_CASE("Register mode over SPI: after an unseen reset no write follows") {
   SpiFullRig r(Phase::Register, ConfigFor(Mode::Register));
   REQUIRE(r.Start());
@@ -79,6 +82,7 @@ TEST_CASE("Register mode over SPI: after an unseen reset no write follows") {
   CHECK_EQ(g.state.chip.energise_events, 0);
 }
 
+// Verifies: REQ-TMC9660-018
 TEST_CASE("DisableDrive in every mode and under every single bus failure always drops the pin") {
   for (int k = 0; k < 8; ++k) {
     SpiFullRig a(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -111,6 +115,7 @@ TEST_CASE("DisableDrive in every mode and under every single bus failure always 
   CHECK(!e.state.chip.DrvEn());
 }
 
+// Verifies: REQ-TMC9660-024
 TEST_CASE("MotorStop is never gated by a probe or a mode flag") {
   SpiRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());
@@ -120,6 +125,7 @@ TEST_CASE("MotorStop is never gated by a probe or a mode flag") {
   CHECK_EQ(r.state.chip.last_cmd, static_cast<uint8_t>(Tmcl::Mst));
 }
 
+// Verifies: REQ-TMC9660-008, REQ-TMC9660-034
 TEST_CASE("Nothing is sent when an argument is invalid, on every bus") {
   SpiFullRig s(Phase::Parameter, ConfigFor(Mode::Parameter));
   UartFullRig u(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -137,6 +143,7 @@ TEST_CASE("Nothing is sent when an argument is invalid, on every bus") {
   CHECK_EQ(u.state.transfers, nu);
 }
 
+// Verifies: REQ-TMC9660-040
 TEST_CASE("Boot with the system on never reaches the chip") {
   for (int k = 0; k < 6; ++k) {
     SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -169,6 +176,7 @@ TEST_CASE("Service reads the chip and keeps the stop paths cheap") {
   CHECK(b.drv.Service().ok());
 }
 
+// Verifies: REQ-TMC9660-003, REQ-TMC9660-023
 TEST_CASE("Deinitialize drops the pin and the driver refuses further calls") {
   UartFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());
@@ -180,6 +188,7 @@ TEST_CASE("Deinitialize drops the pin and the driver refuses further calls") {
   CHECK_EQ(r.state.chip.energise_with_flag, 0);
 }
 
+// Verifies: REQ-TMC9660-008
 TEST_CASE("EnableDrive accepts every commutation mode up to the highest") {
   for (uint8_t m = 1U; m <= 8U; ++m) {
     SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -189,6 +198,7 @@ TEST_CASE("EnableDrive accepts every commutation mode up to the highest") {
   }
 }
 
+// Verifies: REQ-TMC9660-040
 TEST_CASE("Boot is not sent when the chip acknowledges the stop but stays on (erratum 3)") {
   SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());
@@ -199,6 +209,7 @@ TEST_CASE("Boot is not sent when the chip acknowledges the stop but stays on (er
   CHECK_EQ(r.drv.GetMode(), Mode::Parameter);
 }
 
+// Verifies: REQ-TMC9660-027
 TEST_CASE("A chip restart between the command and its reply request is seen") {
   SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());
@@ -209,6 +220,7 @@ TEST_CASE("A chip restart between the command and its reply request is seen") {
   CHECK_EQ(r.state.chip.writes_since_reset, 0);
 }
 
+// Verifies: REQ-TMC9660-044
 TEST_CASE("The reply request is repeated spi_reply_retries times and no more") {
   Config c = ConfigFor(Mode::Parameter);
   c.spi_reply_retries = 3U;

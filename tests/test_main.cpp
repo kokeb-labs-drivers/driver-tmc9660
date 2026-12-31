@@ -20,5 +20,5 @@ int main() {
     }
   }
   std::printf("%d test cases, %d failed\n", r.count, failed_cases);
-  return ((failed_cases == 0) && (r.count > 0)) ? 0 : 1;
+  return ((failed_cases == 0) && (r.failures == 0) && (r.count > 0)) ? 0 : 1;
 }

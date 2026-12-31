@@ -20,6 +20,7 @@ Config Cfg(Mode m) {
 
 // --- R1-6: scripts cannot set COMMUTATION_MODE --------------------------------------------------
 
+// Verifies: REQ-TMC9660-012
 TEST_CASE("ScriptDownload refuses SAP and AAP of COMMUTATION_MODE and sends nothing") {
   SpiRig r(Phase::Parameter, Cfg(Mode::Parameter));
   REQUIRE(r.Start());
@@ -34,6 +35,7 @@ TEST_CASE("ScriptDownload refuses SAP and AAP of COMMUTATION_MODE and sends noth
   CHECK_EQ(r.state.chip.DownloadCount(), 0);
 }
 
+// Verifies: REQ-TMC9660-012
 TEST_CASE("ScriptDownload still allows a stop and other parameters") {
   SpiRig r(Phase::Parameter, Cfg(Mode::Parameter));
   REQUIRE(r.Start());
@@ -44,6 +46,7 @@ TEST_CASE("ScriptDownload still allows a stop and other parameters") {
 
 // --- R1-11: WATCHDOG_EVENT, FAULTN before register UART writes -----------------------------------
 
+// Verifies: REQ-TMC9660-031
 TEST_CASE("Service sees a watchdog reset through WATCHDOG_EVENT when the canary is off") {
   Config c = Cfg(Mode::Parameter);
   c.uart_canary = false;
@@ -55,6 +58,7 @@ TEST_CASE("Service sees a watchdog reset through WATCHDOG_EVENT when the canary 
   CHECK(!r.drv.IsInitialized());
 }
 
+// Verifies: REQ-TMC9660-031
 TEST_CASE("A WATCHDOG_EVENT that was already set at the start is not a new reset") {
   Config c = Cfg(Mode::Parameter);
   c.uart_canary = false;
@@ -65,6 +69,7 @@ TEST_CASE("A WATCHDOG_EVENT that was already set at the start is not a new reset
   CHECK(r.drv.IsInitialized());
 }
 
+// Verifies: REQ-TMC9660-030
 TEST_CASE("Register UART writes consult FAULTN when asked to; the stop does not") {
   Config c = Cfg(Mode::Register);
   c.faultn_is_reset = true;
@@ -129,6 +134,7 @@ TEST_CASE("UART BlWriteConfig: a restart between words cannot send a word to ano
 
 // --- R1-10: reply validation ---------------------------------------------------------------------
 
+// Verifies: REQ-TMC9660-043
 TEST_CASE("A reply that echoes another command is BadReply, on SPI and UART") {
   SpiRig s(Phase::Parameter, Cfg(Mode::Parameter));
   REQUIRE(s.Start());
@@ -140,6 +146,7 @@ TEST_CASE("A reply that echoes another command is BadReply, on SPI and UART") {
   CHECK_EQ(u.drv.GetParam(Param::MAX_TORQUE).error, Error::BadReply);
 }
 
+// Verifies: REQ-TMC9660-043
 TEST_CASE("A UART reply from another host or another address is rejected") {
   UartRig u(Phase::Parameter, Cfg(Mode::Parameter));
   REQUIRE(u.Start());
@@ -161,6 +168,7 @@ TEST_CASE("A UART reply from another host or another address is rejected") {
   CHECK_EQ(g.drv.ReadReg(regs::MCC_INFO_CHIP).error, Error::BadReply);
 }
 
+// Verifies: REQ-TMC9660-029
 TEST_CASE("Register SPI: a jump of the datagram counter is seen on every datagram of a call") {
   for (int k = 0; k < 2; ++k) { // the request datagram, then the datagram that fetches the reply
     SpiRig r(Phase::Register, Cfg(Mode::Register));
@@ -177,6 +185,7 @@ TEST_CASE("Register SPI: a jump of the datagram counter is seen on every datagra
   }
 }
 
+// Verifies: REQ-TMC9660-046
 TEST_CASE("Register SPI: a failed request status is Nack") {
   SpiRig r(Phase::Register, Cfg(Mode::Register));
   REQUIRE(r.Start());
@@ -184,6 +193,7 @@ TEST_CASE("Register SPI: a failed request status is Nack") {
   CHECK_EQ(r.drv.ReadReg(regs::MCC_INFO_CHIP).error, Error::Nack);
 }
 
+// Verifies: REQ-TMC9660-028
 TEST_CASE("UART canary: a failed canary read is its own error, not a reset") {
   UartRig r(Phase::Parameter, Cfg(Mode::Parameter));
   REQUIRE(r.Start());
@@ -206,6 +216,7 @@ TEST_CASE(
   CHECK_EQ(r.state.transfers, n);
 }
 
+// Verifies: REQ-TMC9660-033
 TEST_CASE("BlStartApplication: an application that does not identify itself is not adopted") {
   SpiRig r(Phase::Bootloader, Cfg(Mode::Bootloader));
   REQUIRE(r.Start());
@@ -217,6 +228,7 @@ TEST_CASE("BlStartApplication: an application that does not identify itself is n
 
 // --- bootloader SPI: reset before a write, BUSY, dead line ---------------------------------------
 
+// Verifies: REQ-TMC9660-032
 TEST_CASE("Bootloader SPI: a write after an unseen reset is not executed") {
   SpiRig r(Phase::Bootloader, Cfg(Mode::Bootloader));
   REQUIRE(r.Start());
