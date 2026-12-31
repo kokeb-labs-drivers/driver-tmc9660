@@ -20,6 +20,11 @@ hardware to run; nothing here has been run on a chip yet (see `docs/datasheet.md
 The bridge and motor supply, the gate driver wiring and the motor are not part of this example, which never switches
 the gate driver on.
 
+## Bench test
+
+`tmc9660_bench_test` runs the steps of [the bench rig](../../docs/bench-rig.md) and prints one line per requirement. It
+needs one more wire (DRV_EN to GPIO3), no motor and no bridge supply. It has not been run on hardware.
+
 ## Build and flash
 
 ```bash

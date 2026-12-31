@@ -48,6 +48,7 @@ TEST_CASE("Auto picks the chip's layout on SPI") {
   CHECK_EQ(t.state.chip.ParamValue(4U), 0);
 }
 
+// Verifies: REQ-TMC9660-005
 TEST_CASE("A configured layout the chip does not answer refuses the start; nothing is written") {
   for (const TmclWire wire : {TmclWire::MotorHigh, TmclWire::TypeHigh}) {
     const TmclLayout wrong =
@@ -89,6 +90,7 @@ TEST_CASE("The SPI Table 3 literal layout is not offered: a chip that uses it is
   CHECK_EQ(s.state.chip.writes_since_reset, 0);
 }
 
+// Verifies: REQ-TMC9660-005
 TEST_CASE("Auto refuses when both layouts are answered; an explicit one is then accepted") {
   SpiRig a(Phase::Parameter, Cfg());
   a.state.chip.knobs.tmcl_wire = TmclWire::Lenient;
@@ -99,6 +101,7 @@ TEST_CASE("Auto refuses when both layouts are answered; an explicit one is then 
   CHECK(b.Start());
 }
 
+// Verifies: REQ-TMC9660-005
 TEST_CASE("The probe sends reads only, and a bus failure in it is reported as such") {
   UartRig u(Phase::Parameter, Cfg());
   REQUIRE(u.Start());

@@ -24,6 +24,19 @@ apps:
       - "Config from Kconfig (menuconfig) through tmc9660_kconfig.hpp"
       - "Every Result checked and logged by name"
 
+  tmc9660_bench_test:
+    description: "The bench test of docs/bench-rig.md: one line per requirement that the rig can show"
+    source_file: "tmc9660_bench_test.cpp"
+    category: "test"
+    idf_versions: ["release/v5.5"]
+    build_types: ["Debug", "Release"]
+    ci_enabled: true
+    featured: false
+    hardware_required: true
+    features:
+      - "No motor and no bridge supply: the only mode enabled is the low-side brake"
+      - "Operator steps on the console; the log is the evidence"
+
 build_config:
   build_types:
     Debug:

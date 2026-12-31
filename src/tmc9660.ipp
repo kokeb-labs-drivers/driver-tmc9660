@@ -102,6 +102,7 @@ inline constexpr uint32_t kFlashSectorBytes = 4096U;
 }
 
 /// Whether every word of a `GateDriverRegConfig` is inside the writable bits of its register.
+// Implements: REQ-TMC9660-014
 [[nodiscard]] inline bool GdrvConfigValid(const GateDriverRegConfig& c) noexcept {
   struct Word {
     RegAddr addr;
@@ -137,6 +138,7 @@ Result<void> TMC9660<Port>::fail(Error e, const char* message) noexcept {
   return Result<void>::Failure(e);
 }
 
+// Implements: REQ-TMC9660-003
 template <AnyPort Port>
 Error TMC9660<Port>::need(Mode m) const noexcept {
   if (!initialized_) {
@@ -156,6 +158,7 @@ void TMC9660<Port>::markReset() noexcept {
   detail::Log(port_, LogLevel::Warning, "tmc9660: the chip restarted; the driver is uninitialised");
 }
 
+// Implements: REQ-TMC9660-042
 template <AnyPort Port>
 Error TMC9660<Port>::mapBusStatus(BusStatus s) const noexcept {
   switch (s) {
@@ -171,6 +174,7 @@ Error TMC9660<Port>::mapBusStatus(BusStatus s) const noexcept {
   return Error::Bus;
 }
 
+// Implements: REQ-TMC9660-042
 template <AnyPort Port>
 Error TMC9660<Port>::spiTransfer(std::size_t len) noexcept {
   if constexpr (kSpi) {
@@ -181,6 +185,7 @@ Error TMC9660<Port>::spiTransfer(std::size_t len) noexcept {
   }
 }
 
+// Implements: REQ-TMC9660-045
 template <AnyPort Port>
 Error TMC9660<Port>::uartResync() noexcept {
   if constexpr (!kSpi) {
@@ -256,6 +261,7 @@ Result<detail::BlReply> TMC9660<Port>::blSpiTransfer(BlCmd cmd, uint32_t value) 
       detail::BlSpiDecode(std::span<const uint8_t>{rx_}.first<detail::kBlSpiLen>()));
 }
 
+// Implements: REQ-TMC9660-032
 template <AnyPort Port>
 Error TMC9660<Port>::blExchangeSpi(BlCmd cmd, uint32_t value, bool write,
                                    detail::BlReply& reply) noexcept {
@@ -293,6 +299,7 @@ Error TMC9660<Port>::blExchangeSpi(BlCmd cmd, uint32_t value, bool write,
   return Error::Busy;
 }
 
+// Implements: REQ-TMC9660-043
 template <AnyPort Port>
 Error TMC9660<Port>::blExchangeUart(BlCmd cmd, uint32_t value, detail::BlReply& reply) noexcept {
   const bool reflect = config_.quirks.crc8_reflect_output;
@@ -346,6 +353,7 @@ Result<detail::BlReply> TMC9660<Port>::blExchange(BlCmd cmd, uint32_t value, boo
 // Parameter-mode transport (PM "Communication")
 // -------------------------------------------------------------------------------------------------
 
+// Implements: REQ-TMC9660-027
 template <AnyPort Port>
 Error TMC9660<Port>::spiFirstCommand() noexcept {
   if (rx_[0] == static_cast<uint8_t>(TmclSpiStatus::FirstCommand)) {
@@ -355,6 +363,7 @@ Error TMC9660<Port>::spiFirstCommand() noexcept {
   return Error::Ok;
 }
 
+// Implements: REQ-TMC9660-044
 template <AnyPort Port>
 Error TMC9660<Port>::tmclSpiFetch(detail::TmclReply& reply) noexcept {
   for (uint32_t attempt = 0U; attempt <= config_.spi_reply_retries; ++attempt) {
@@ -411,6 +420,7 @@ Error TMC9660<Port>::tmclRawSpi(const detail::TmclCommand& c, bool probe,
   return tmclSpiFetch(reply);
 }
 
+// Implements: REQ-TMC9660-043
 template <AnyPort Port>
 Error TMC9660<Port>::tmclRawUart(const detail::TmclCommand& c, detail::TmclReply& reply) noexcept {
   const auto req = detail::TmclUartRequest(config_.device_address, c, layout_);
@@ -438,6 +448,7 @@ Error TMC9660<Port>::tmclTransport(const detail::TmclCommand& c, bool probe,
   }
 }
 
+// Implements: REQ-TMC9660-043
 template <AnyPort Port>
 Result<detail::TmclReply> TMC9660<Port>::tmclRaw(const detail::TmclCommand& c, bool probe,
                                                  bool accept_loaded) noexcept {
@@ -477,6 +488,7 @@ Result<detail::TmclReply> TMC9660<Port>::tmcl(uint8_t op, uint16_t type, uint8_t
   return tmclRaw(c, write, accept_loaded);
 }
 
+// Implements: REQ-TMC9660-028
 template <AnyPort Port>
 Error TMC9660<Port>::checkCanary() noexcept {
   if constexpr (!kSpi) {
@@ -523,6 +535,7 @@ Result<void> TMC9660<Port>::armCanary() noexcept {
 // Register-mode transport (RM "Communication")
 // -------------------------------------------------------------------------------------------------
 
+// Implements: REQ-TMC9660-029
 template <AnyPort Port>
 Error TMC9660<Port>::checkRegSpiReply(const detail::RegSpiReply& r) noexcept {
   if (reg_started_) {
@@ -652,6 +665,7 @@ Result<void> TMC9660<Port>::regBaseline() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-030
 template <AnyPort Port>
 Error TMC9660<Port>::faultnGuard() noexcept {
   if constexpr (detail::HasGpioGet<Port>) {
@@ -673,6 +687,7 @@ Error TMC9660<Port>::faultnGuard() noexcept {
 // Lifecycle
 // -------------------------------------------------------------------------------------------------
 
+// Implements: REQ-TMC9660-004
 template <AnyPort Port>
 Result<void> TMC9660<Port>::verifyIdentity() noexcept {
   uint32_t id = 0U;
@@ -769,6 +784,7 @@ Result<void> TMC9660<Port>::waitForIdentity() noexcept {
   return Result<void>::Failure(all_garbled ? Error::NoDevice : Error::Timeout);
 }
 
+// Implements: REQ-TMC9660-002
 template <AnyPort Port>
 Result<void> TMC9660<Port>::startPreconditions() noexcept {
   if (Validate(config_) != Error::Ok) {
@@ -789,11 +805,13 @@ Result<void> TMC9660<Port>::startPreconditions() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-007, REQ-TMC9660-025
 template <AnyPort Port>
 Result<void> TMC9660<Port>::hardwareReset() noexcept {
   if constexpr (detail::HasGpioSet<Port>) {
     // Outputs off first, then the reset pulse; RSTN is released inactive.
-    if (!port_.GpioSet(CtrlPin::DrvEn, GpioSignal::INACTIVE) ||
+    // Through setDrvEn(), so that the driver knows the pin is low: ShortBrake() depends on it.
+    if (!setDrvEn(GpioSignal::INACTIVE).ok() ||
         !port_.GpioSet(CtrlPin::Reset, GpioSignal::ACTIVE)) {
       return fail(Error::Bus, "tmc9660: the reset pin could not be driven");
     }
@@ -809,6 +827,7 @@ Result<void> TMC9660<Port>::hardwareReset() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-006
 template <AnyPort Port>
 Result<void> TMC9660<Port>::EnsureInitialized() noexcept {
   if (initialized_) {
@@ -856,6 +875,7 @@ Result<void> TMC9660<Port>::EnsureInitialized() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-023
 template <AnyPort Port>
 Result<void> TMC9660<Port>::Deinitialize() noexcept {
   // Always the full stop: after a reported reset DRV_EN is still high and the chip may run an
@@ -890,6 +910,7 @@ Result<bool> TMC9660<Port>::probeTmclLayout(TmclLayout layout) noexcept {
   return Result<bool>::Success(true);
 }
 
+// Implements: REQ-TMC9660-005
 template <AnyPort Port>
 Result<void> TMC9660<Port>::verifyTmclLayout() noexcept {
   const TmclLayout want = config_.quirks.tmcl_layout;
@@ -941,6 +962,7 @@ Result<void> TMC9660<Port>::startParameterMode() noexcept {
   return armCanary();
 }
 
+// Implements: REQ-TMC9660-031, REQ-TMC9660-030
 template <AnyPort Port>
 Result<void> TMC9660<Port>::Service() noexcept {
   if (!initialized_) {
@@ -968,6 +990,7 @@ Result<void> TMC9660<Port>::Service() noexcept {
 // Safety
 // -------------------------------------------------------------------------------------------------
 
+// Implements: REQ-TMC9660-019
 template <AnyPort Port>
 Result<void> TMC9660<Port>::disableDriveParameter() noexcept {
   const detail::TmclCommand stop{
@@ -992,6 +1015,7 @@ Result<void> TMC9660<Port>::disableDriveParameter() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-020
 template <AnyPort Port>
 Result<void> TMC9660<Port>::idleSafe(const detail::TmclCommand& stop) noexcept {
   // PM "System Off": with IDLE_MOTOR_PWM_BEHAVIOR 0 the PWM stays active in System off. The
@@ -1024,6 +1048,7 @@ Result<void> TMC9660<Port>::idleSafe(const detail::TmclCommand& stop) noexcept {
   return (back.value == 1) ? Result<void>::Success() : Result<void>::Failure(Error::VerifyFailed);
 }
 
+// Implements: REQ-TMC9660-026
 template <AnyPort Port>
 Result<bool> TMC9660<Port>::regDriveOff() noexcept {
   // Both registers are always read, so that one failed read hides nothing about the other.
@@ -1044,6 +1069,7 @@ Result<bool> TMC9660<Port>::regDriveOff() noexcept {
   return Result<bool>::Success(off);
 }
 
+// Implements: REQ-TMC9660-026
 template <AnyPort Port>
 Result<bool> TMC9660<Port>::IsDriveOff() noexcept {
   if (mode_ == Mode::Register) {
@@ -1062,6 +1088,7 @@ Result<bool> TMC9660<Port>::IsDriveOff() noexcept {
   return Result<bool>::Success(mode.value == kSystemOff);
 }
 
+// Implements: REQ-TMC9660-025
 template <AnyPort Port>
 Result<StopMode> TMC9660<Port>::ShortBrake() noexcept {
   if (need(Mode::Parameter) != Error::Ok) {
@@ -1097,6 +1124,7 @@ Result<StopMode> TMC9660<Port>::ShortBrake() noexcept {
   return Result<StopMode>::Success(StopMode::ShortBrake);
 }
 
+// Implements: REQ-TMC9660-019
 template <AnyPort Port>
 Result<void> TMC9660<Port>::disableDriveRegister() noexcept {
   const auto clear = [this](RegAddr a) noexcept -> Result<uint32_t> {
@@ -1134,6 +1162,7 @@ Result<void> TMC9660<Port>::disableDriveRegister() noexcept {
   return first;
 }
 
+// Implements: REQ-TMC9660-022
 template <AnyPort Port>
 void TMC9660<Port>::blStopUnknownApplication() noexcept {
   // The bootloader did not answer (SESSION_START would have said it restarted as itself): an
@@ -1154,6 +1183,7 @@ void TMC9660<Port>::blStopUnknownApplication() noexcept {
   }
 }
 
+// Implements: REQ-TMC9660-018, REQ-TMC9660-022
 template <AnyPort Port>
 Result<void> TMC9660<Port>::DisableDrive() noexcept {
   // Never refused: every step is attempted, in the order pin, chip, whatever happened before.
@@ -1195,6 +1225,7 @@ Result<void> TMC9660<Port>::DisableDrive() noexcept {
   return first;
 }
 
+// Implements: REQ-TMC9660-024
 template <AnyPort Port>
 Result<void> TMC9660<Port>::MotorStop() noexcept {
   if (const Error e = need(Mode::Parameter); e != Error::Ok) {
@@ -1209,6 +1240,7 @@ Result<void> TMC9660<Port>::MotorStop() noexcept {
   return r.ok() ? Result<void>::Success() : Result<void>::Failure(r.error);
 }
 
+// Implements: REQ-TMC9660-008, REQ-TMC9660-009, REQ-TMC9660-010, REQ-TMC9660-011
 template <AnyPort Port>
 Result<void> TMC9660<Port>::EnableDrive(uint8_t commutation_mode) noexcept {
   if ((commutation_mode == 0U) || (commutation_mode > static_cast<uint8_t>(kCommutationModeMax))) {
@@ -1357,6 +1389,7 @@ Result<uint32_t> TMC9660<Port>::BlRead32(Bank bank, uint32_t address) noexcept {
   return w;
 }
 
+// Implements: REQ-TMC9660-039
 template <AnyPort Port>
 Result<void> TMC9660<Port>::BlWrite32(Bank bank, uint32_t address, uint32_t value) noexcept {
   if (const Error e = need(Mode::Bootloader); e != Error::Ok) {
@@ -1462,6 +1495,7 @@ Result<void> TMC9660<Port>::blWriteChanged(const BootConfig& old,
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-038
 template <AnyPort Port>
 Result<void> TMC9660<Port>::blVerifyConfig(const BootConfig& config, bool start) noexcept {
   // Verify everything but the boot-mode word before it is written.
@@ -1493,6 +1527,7 @@ Result<void> TMC9660<Port>::blVerifyConfig(const BootConfig& config, bool start)
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-033
 template <AnyPort Port>
 Result<void> TMC9660<Port>::blFollowStart(const BootConfig& config) noexcept {
   detail::DelayUs(port_, config_.settle_us);
@@ -1523,6 +1558,7 @@ Result<void> TMC9660<Port>::blFollowStart(const BootConfig& config) noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-033
 template <AnyPort Port>
 Result<void> TMC9660<Port>::blStartWrite(const BootConfig& config) noexcept {
   // Split from blWriteWord(): a failure before the Write32 means the start was never sent; a
@@ -1569,6 +1605,7 @@ Result<void> TMC9660<Port>::blWriteBootMode(const BootConfig& config, bool start
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-036, REQ-TMC9660-037, REQ-TMC9660-038
 template <AnyPort Port>
 Result<void> TMC9660<Port>::BlWriteConfig(const BootConfig& config,
                                           const BlWriteOptions& options) noexcept {
@@ -1605,6 +1642,7 @@ Result<void> TMC9660<Port>::BlWriteConfig(const BootConfig& config,
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-036
 template <AnyPort Port>
 Result<void> TMC9660<Port>::BlStartApplication(BootMode target) noexcept {
   if ((target != BootMode::Register) && (target != BootMode::Parameter)) {
@@ -1764,6 +1802,7 @@ Result<uint32_t> TMC9660<Port>::ReadRawParam(uint16_t type, uint8_t motor) noexc
   return Result<uint32_t>::Success(r.value.value);
 }
 
+// Implements: REQ-TMC9660-012, REQ-TMC9660-021, REQ-TMC9660-034, REQ-TMC9660-035
 template <AnyPort Port>
 Result<void> TMC9660<Port>::SetParam(Param param, int64_t value, uint8_t motor) noexcept {
   const ParamInfo* info = FindParam(detail::ToUnderlying(param));
@@ -1985,6 +2024,7 @@ Result<uint32_t> TMC9660<Port>::ScriptReadMem(uint32_t address) noexcept {
   return r.ok() ? Result<uint32_t>::Success(r.value.value) : Result<uint32_t>::Failure(r.error);
 }
 
+// Implements: REQ-TMC9660-012
 template <AnyPort Port>
 Result<void> TMC9660<Port>::ScriptDownload(std::span<const TmclInstruction> script) noexcept {
   if (script.empty() || (script.size() > 255U)) {
@@ -2038,6 +2078,7 @@ Result<void> TMC9660<Port>::afterDownload(const Result<void>& first) noexcept {
   return first;
 }
 
+// Implements: REQ-TMC9660-041
 template <AnyPort Port>
 Result<void> TMC9660<Port>::PowerDown(PowerDownTime time) noexcept {
   if (detail::ToUnderlying(time) > 7U) {
@@ -2063,6 +2104,7 @@ Result<void> TMC9660<Port>::PowerDown(PowerDownTime time) noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-040
 template <AnyPort Port>
 Result<void> TMC9660<Port>::ReturnToBootloader() noexcept {
   if (const Error e = need(Mode::Parameter); e != Error::Ok) {
@@ -2114,6 +2156,7 @@ Result<void> TMC9660<Port>::DisableSpi1Slave() noexcept {
 // Register-mode API
 // -------------------------------------------------------------------------------------------------
 
+// Implements: REQ-TMC9660-013
 template <AnyPort Port>
 Error TMC9660<Port>::energisingGuard(RegAddr addr, uint32_t value) const noexcept {
   if ((addr.block == regs::MCC_GDRV_HW.block) && (addr.offset == regs::MCC_GDRV_HW.offset) &&
@@ -2253,6 +2296,7 @@ Result<void> TMC9660<Port>::gdrvEnergise(const GateDriverRegConfig& config) noex
   return regPut(regs::MCC_PWM_CONFIG, config.pwm_enable | config.chop_run);
 }
 
+// Implements: REQ-TMC9660-016
 template <AnyPort Port>
 Result<void> TMC9660<Port>::gdrvProtect(const GateDriverRegConfig& config) noexcept {
   // The manual's "Protection Setup": the bootstrap capacitors charge first, then fault reporting
@@ -2280,6 +2324,7 @@ Result<void> TMC9660<Port>::gdrvProtect(const GateDriverRegConfig& config) noexc
   return Result<void>::Success();
 }
 
+// Implements: REQ-TMC9660-015, REQ-TMC9660-017, REQ-TMC9660-016
 template <AnyPort Port>
 Result<void> TMC9660<Port>::GateDriverStart(const GateDriverRegConfig& config) noexcept {
   if (!detail::GdrvConfigValid(config)) {

@@ -27,6 +27,7 @@ ESP-IDF applications that run the driver on an ESP32-C6 DevKitC-1; the wiring is
 | App | What it shows | Source | CI |
 | --- | --- | --- | --- |
 | `tmc9660_basic_example` :material-star:{ title="featured" } | Start the TMC9660 from menuconfig values and log its identity and actual velocity twice a second | [`tmc9660_basic_example.cpp`](../examples/esp32/main/tmc9660_basic_example.cpp) | yes |
+| `tmc9660_bench_test` | The bench test of docs/bench-rig.md: one line per requirement that the rig can show | [`tmc9660_bench_test.cpp`](../examples/esp32/main/tmc9660_bench_test.cpp) | yes |
 
 Build and flash one (from `examples/esp32`, ESP-IDF environment loaded):
 

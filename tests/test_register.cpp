@@ -79,6 +79,7 @@ TEST_CASE(
   CHECK(beyond > 0);
 }
 
+// Verifies: REQ-TMC9660-013
 TEST_CASE("Writes that energise the gate driver are refused outside GateDriverStart") {
   SpiFullRig r(Phase::Register, RegCfg());
   REQUIRE(r.Start());
@@ -130,6 +131,7 @@ TEST_CASE("GateDriverStart: a latched fault or undervoltage forbids the start") 
   CHECK_EQ(f.state.chip.energise_events, 0);
 }
 
+// Verifies: REQ-TMC9660-014
 TEST_CASE("GateDriverStart: invalid configuration sends nothing, a bus failure never leaves the "
           "outputs on") {
   SpiFullRig r(Phase::Register, RegCfg());
@@ -234,6 +236,7 @@ TEST_CASE("Knobs A3 and A4: a matching reading works, the other one does not") {
   CHECK_EQ(c.drv.ReadReg(regs::MCC_GDRV_CFG).value, 0x0003'0001U);
 }
 
+// Verifies: REQ-TMC9660-042
 TEST_CASE("Register-mode bus failures are reported and keep the driver usable") {
   SpiFullRig r(Phase::Register, RegCfg());
   REQUIRE(r.Start());
@@ -250,6 +253,7 @@ TEST_CASE("Register-mode bus failures are reported and keep the driver usable") 
   CHECK(u.drv.ReadReg(regs::MCC_INFO_CHIP).ok());
 }
 
+// Verifies: REQ-TMC9660-029
 TEST_CASE("Register SPI: a lost datagram or a stray boot bit is a reset") {
   {
     SpiFullRig r(Phase::Register, RegCfg());

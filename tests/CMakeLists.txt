@@ -151,6 +151,12 @@ target_include_directories(tmc9660_doc_snippets PRIVATE ${CMAKE_CURRENT_SOURCE_D
 # A page shows a switch over Error that names only the errors it explains and ends with `default:`.
 target_compile_options(tmc9660_doc_snippets PRIVATE -Wno-switch-enum)
 
+# --- The bench test's steps (docs/bench-rig.md), against the chip model --------
+add_executable(tmc9660_bench_test_check bench_test_check.cpp)
+tmc9660_test_target(tmc9660_bench_test_check)
+target_include_directories(tmc9660_bench_test_check PRIVATE ${PROJECT_SOURCE_DIR}/examples/esp32/main)
+add_test(NAME tmc9660_bench_test_check COMMAND tmc9660_bench_test_check)
+
 # --- Host example (examples/host/): built with the test flags and run ------------
 add_subdirectory(${PROJECT_SOURCE_DIR}/examples/host ${CMAKE_CURRENT_BINARY_DIR}/examples-host)
 tmc9660_test_target(tmc9660_host_example)

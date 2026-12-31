@@ -48,6 +48,7 @@ TEST_CASE("Bootloader info, reads and flash writes over UART") {
   InfoAndMemory(r);
 }
 
+// Verifies: REQ-TMC9660-039
 TEST_CASE("OTP and the configuration bank are never written through BlWrite32") {
   SpiRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());
@@ -104,6 +105,7 @@ TEST_CASE("BlWriteConfig follows an address change on the UART") {
   CHECK_EQ(r.drv.BlGetInfo(BlInfo::ChipType).value, kChipId); // the chip answers at the new address
 }
 
+// Verifies: REQ-TMC9660-038
 TEST_CASE("BlWriteConfig: a read-back mismatch stops before the boot-mode word") {
   SpiRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());
@@ -118,6 +120,7 @@ TEST_CASE("BlWriteConfig: a read-back mismatch stops before the boot-mode word")
   CHECK(r.state.chip.GetPhase() == Phase::Bootloader);
 }
 
+// Verifies: REQ-TMC9660-036
 TEST_CASE("BlWriteConfig refuses an unsafe start and writes nothing") {
   SpiRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());
@@ -137,6 +140,7 @@ TEST_CASE("BlWriteConfig refuses an unsafe start and writes nothing") {
   CHECK(r.state.chip.GetPhase() == Phase::Bootloader);
 }
 
+// Verifies: REQ-TMC9660-037
 TEST_CASE("BlWriteConfig: LDO changes need allow_ldo_change") {
   SpiRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());
@@ -151,6 +155,7 @@ TEST_CASE("BlWriteConfig: LDO changes need allow_ldo_change") {
   CHECK_EQ(r.state.chip.ldo_writes, 1);
 }
 
+// Verifies: REQ-TMC9660-038
 TEST_CASE("BlWriteConfig: the PLL must lock after a clock change") {
   SpiRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());
@@ -231,6 +236,7 @@ TEST_CASE("Bootloader SPI: BUSY retries only the fetch, a session start means a 
   CHECK(r.drv.BlWrite32(Bank::SpiFlash, 0x10U, 1U).ok());
 }
 
+// Verifies: REQ-TMC9660-043
 TEST_CASE("Bootloader UART: CRC error, timeout, bus fault, wrong address") {
   UartRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());
@@ -254,6 +260,7 @@ TEST_CASE("Bootloader UART: CRC error, timeout, bus fault, wrong address") {
   CHECK(!bad.drv.EnsureInitialized().ok());
 }
 
+// Verifies: REQ-TMC9660-004
 TEST_CASE("Identity mismatch in the bootloader") {
   SpiRig r(Phase::Bootloader, BlCfg());
   r.state.chip.chip_id = 0x12345678U;
@@ -261,6 +268,7 @@ TEST_CASE("Identity mismatch in the bootloader") {
   CHECK(!r.drv.IsInitialized());
 }
 
+// Verifies: REQ-TMC9660-038
 TEST_CASE("BlWriteConfig does not start the application while the PLL reads as unlocked") {
   SpiRig r(Phase::Bootloader, BlCfg());
   REQUIRE(r.Start());

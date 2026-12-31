@@ -36,6 +36,12 @@ else()
     target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Wpedantic -O2 -g -DNDEBUG)
 endif()
 target_compile_definitions(${COMPONENT_LIB} PRIVATE "EXAMPLE_TYPE_${APP_TYPE}=1")
+# The bench test's log names the commit it was built from (docs/bench-rig.md).
+execute_process(COMMAND git -C "${CMAKE_CURRENT_LIST_DIR}" describe --always --dirty
+    OUTPUT_VARIABLE BENCH_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(BENCH_COMMIT)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE "BENCH_COMMIT=\"${BENCH_COMMIT}\"")
+endif()
 # The header self-check: the driver's public headers as ISO C++20, whatever dialect ESP-IDF uses for the
 # rest of the build (handbook KB-CPP20-001). Source options come after the component's, so this -std wins.
 set_source_files_properties(tmc9660_cxx20_check.cpp PROPERTIES COMPILE_OPTIONS "-std=c++20;-pedantic-errors")

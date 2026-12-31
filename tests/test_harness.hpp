@@ -31,7 +31,7 @@ struct TestCase {
   TestFn fn;
 };
 
-inline constexpr int kMaxTests = 256;
+inline constexpr int kMaxTests = 512;
 
 struct Registry {
   TestCase tests[kMaxTests]{};
@@ -49,6 +49,9 @@ struct Registrar {
     Registry& r = GetRegistry();
     if (r.count < kMaxTests) {
       r.tests[r.count++] = {name, fn};
+    } else {
+      ++r.failures; // never drop a test silently: the run fails and says why
+      std::printf("FAIL too many tests for kMaxTests, not run: %s\n", name);
     }
   }
 };

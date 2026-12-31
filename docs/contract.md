@@ -55,6 +55,9 @@ to it. A change to anything here is a breaking change, listed under **Breaking**
   waiting `Config::uart_resync_us`. A call with data must discard stale received bytes before it sends. The driver
   passes its own member buffers, so the bytes live for the whole call.
 
+The safety-relevant promises are also listed one by one, each with its tests, in [Verification](verification.md)
+(proposed requirements, not yet approved).
+
 ## Depends on
 
 | Dependency | Version | Why |

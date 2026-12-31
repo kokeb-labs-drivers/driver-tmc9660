@@ -17,6 +17,7 @@ Config Cfg(Mode m = Mode::Parameter) {
 
 } // namespace
 
+// Verifies: REQ-TMC9660-001, REQ-TMC9660-003
 TEST_CASE("Constructor does no I/O; every call returns NotInitialized before the start") {
   SpiRig r(Phase::Parameter, Cfg());
   CHECK_EQ(r.state.transfers, 0);
@@ -71,6 +72,7 @@ TEST_CASE("Start in each mode over each bus; the second call does nothing") {
   }
 }
 
+// Verifies: REQ-TMC9660-002
 TEST_CASE("Start failures: bad Config sends nothing, wrong protocol, bus errors") {
   Config bad = Cfg();
   bad.device_address = 0;
@@ -110,6 +112,7 @@ TEST_CASE("Start failures: bad Config sends nothing, wrong protocol, bus errors"
   CHECK_EQ(f.drv.EnsureInitialized().error, Error::Timeout);
 }
 
+// Verifies: REQ-TMC9660-034
 TEST_CASE("SetParam and GetParam: round trip, signs, validation sends nothing") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -153,6 +156,7 @@ TEST_CASE("ReadRawParam and GetLastReply: one GAP, nothing written, validation s
   CHECK_EQ(r.state.transfers, n);
 }
 
+// Verifies: REQ-TMC9660-034
 TEST_CASE("Every parameter of Table 57 is reachable and validated") {
   Config sweep = Cfg();
   sweep.allow_pwm_in_system_off = true; // the sweep also writes IDLE_MOTOR_PWM_BEHAVIOR = 0
@@ -208,6 +212,7 @@ TEST_CASE("Flags: read, clear with a mask") {
   CHECK_EQ(r.drv.ClearFlags(Param::MAX_TORQUE, 1).error, Error::InvalidArgument);
 }
 
+// Verifies: REQ-TMC9660-008, REQ-TMC9660-009, REQ-TMC9660-012, REQ-TMC9660-035
 TEST_CASE("COMMUTATION_MODE: only EnableDrive leaves System off; guards run before anything is "
           "energised") {
   SpiFullRig r(Phase::Parameter, Cfg());
@@ -236,6 +241,7 @@ TEST_CASE("COMMUTATION_MODE: only EnableDrive leaves System off; guards run befo
   CHECK(r.drv.SetParam(Param::MOTOR_TYPE, 3).ok());
 }
 
+// Verifies: REQ-TMC9660-011
 TEST_CASE("EnableDrive drops DRV_EN again when any step fails") {
   for (int k = 0; k < 12; ++k) {
     SpiFullRig r(Phase::Parameter, Cfg());
@@ -256,6 +262,7 @@ TEST_CASE("EnableDrive drops DRV_EN again when any step fails") {
   CHECK_EQ(p.state.chip.energise_events, 0);
 }
 
+// Verifies: REQ-TMC9660-018
 TEST_CASE("DisableDrive is never refused") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -333,6 +340,7 @@ TEST_CASE("Global parameters") {
   }
 }
 
+// Verifies: REQ-TMC9660-027
 TEST_CASE("Unseen reset over SPI: no write follows, the driver becomes uninitialised") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -350,6 +358,7 @@ TEST_CASE("Unseen reset over SPI: no write follows, the driver becomes uninitial
   CHECK(!r.drv.IsInitialized());
 }
 
+// Verifies: REQ-TMC9660-028
 TEST_CASE("Unseen reset over UART: the canary stops the write") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -372,6 +381,7 @@ TEST_CASE("Unseen reset over UART: the canary stops the write") {
   CHECK_EQ(v.state.chip.GlobalValue(2, 4), 0x5AC3A55A);
 }
 
+// Verifies: REQ-TMC9660-044
 TEST_CASE("SPI replies: NOT_READY and CHECKSUM_ERROR repeat only the reply request") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -391,6 +401,7 @@ TEST_CASE("SPI replies: NOT_READY and CHECKSUM_ERROR repeat only the reply reque
   CHECK(r.state.delay_us >= 1000U);
 }
 
+// Verifies: REQ-TMC9660-042, REQ-TMC9660-043
 TEST_CASE("UART replies: timeout, fault, bad checksum, wrong address") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -411,6 +422,7 @@ TEST_CASE("UART replies: timeout, fault, bad checksum, wrong address") {
   CHECK(r.drv.GetParam(Param::MAX_TORQUE).ok());
 }
 
+// Verifies: REQ-TMC9660-046
 TEST_CASE("Nack: the chip's error status is reported and kept") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -471,6 +483,7 @@ TEST_CASE("Scripts: run control, download, validation") {
   CHECK_EQ(r.drv.ScriptReadMem(5).value, 0x12340005U);
 }
 
+// Verifies: REQ-TMC9660-035
 TEST_CASE("RamDebug, I/O, reference search, stored settings") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -495,6 +508,7 @@ TEST_CASE("RamDebug, I/O, reference search, stored settings") {
   CHECK_EQ(r.drv.FactoryDefault(true).error, Error::Refused); // the system is on
 }
 
+// Verifies: REQ-TMC9660-041
 TEST_CASE("PowerDown switches off first and leaves the driver uninitialised") {
   UartFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -506,6 +520,7 @@ TEST_CASE("PowerDown switches off first and leaves the driver uninitialised") {
   CHECK(!r.drv.IsInitialized());
 }
 
+// Verifies: REQ-TMC9660-040
 TEST_CASE("ReturnToBootloader: system off first, then Boot, then the bootloader answers") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -529,6 +544,7 @@ TEST_CASE("ReturnToBootloader: system off first, then Boot, then the bootloader 
   CHECK_EQ(u.drv.BlGetInfo(BlInfo::ChipFrequency).value, 40'000'000U);
 }
 
+// Verifies: REQ-TMC9660-030
 TEST_CASE("Service: FAULTN and the heartbeat read") {
   Config c = Cfg();
   c.faultn_is_reset = true;
@@ -546,6 +562,7 @@ TEST_CASE("Service: FAULTN and the heartbeat read") {
   CHECK(q.drv.Service().ok());
 }
 
+// Verifies: REQ-TMC9660-007
 TEST_CASE("Hardware reset at start-up, with DRV_EN low first") {
   Config c = Cfg();
   c.hardware_reset = true;
