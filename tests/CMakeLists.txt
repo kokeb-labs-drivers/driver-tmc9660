@@ -202,3 +202,9 @@ if(TMC9660_CLANG_FORMAT AND Python3_FOUND)
     ENVIRONMENT "CLANG_FORMAT=${TMC9660_CLANG_FORMAT}"
     SKIP_RETURN_CODE 77)
 endif()
+
+# --- The manual checks: tests/test_manual_tables.cpp must equal what gen_manual_test.py makes of the JSON ---
+if(Python3_FOUND)
+  add_test(NAME tmc9660_manual_tables_current
+    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_tables/gen_manual_test.py --check)
+endif()

@@ -6,6 +6,11 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Fixed
+
+- `ScriptDownload()` over UART with `Config::uart_canary` on (the default) failed with `Nack`: the canary read before
+  each instruction was stored in the script and answered "loaded". The canary is now read once, after the download.
+
 ### Changed
 
 - **plan-driver skill: the driver stands on its own.** The plan no longer surveys kb-core or proposes
