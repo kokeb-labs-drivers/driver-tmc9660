@@ -1,14 +1,17 @@
 # What this driver promises, one testable statement per entry. Written by hand; everything else is generated from it:
 # docs/verification.md and the promises of docs/contract.md (ci-tools tools/traceability, docs/testing.md).
 #
-# - Tests carry the ids: // Verifies: REQ-TMC9660-014 above a TEST_CASE; safety requirements also need
-#   // Implements: REQ-TMC9660-014 in inc/ or src/.
-# - When the meaning of an entry changes, raise its version. Every tag must then name it (REQ-TMC9660-014@2), so
-#   each test is looked at again. An id is never reused: a dropped entry stays, with status superseded.
+# - Tests carry the ids: // Verifies: REQ-TMC9660-050 above a TEST_CASE; safety requirements also need
+#   // Implements: REQ-TMC9660-050 in inc/ or src/.
+# - When the meaning of an entry changes, raise its version. Every tag must then name it (@2 after the id), so each
+#   test is looked at again. An id is never reused. An approved entry that is dropped stays, as superseded.
 # - status: only the owner sets approved, together with approval.by and approval.date.
 # - safety: true when a failure can energise or keep energised the power stage, hide a fault, or hand the caller
 #   a wrong value that looks right.
 # - tools/mutants/requirements.txt holds a code break for every entry that a linked test catches.
+#
+# - What belongs here, and what does not: handbook, docs/evidence.md, What is a driver requirement.
+# - 001 to 046 were proposed, never approved, and merged into the entries below; those numbers stay unused.
 #
 # Documents: docs/datasheets.yml.
 schema: kokeb.requirements/1
@@ -19,548 +22,256 @@ approval:
 
 requirements:
   # --- Start ---
-  - id: REQ-TMC9660-001
-    version: 1
-    topic: Start
-    text: The constructor is `noexcept`, stores the configuration, makes no port call and cannot fail.
-    source: Design decision (Kokeb Labs driver standard)
-    safety: false
-    verify: [test]
-    hardware: target
-    status: proposed
-  - id: REQ-TMC9660-002
+  - id: REQ-TMC9660-047
     version: 1
     topic: Start
     text: >-
-      `EnsureInitialized()` with an invalid `Config` returns `InvalidArgument` and makes no port call. An even
-      device address is invalid for TMCL and register mode over UART.
-    source: 19-101926 rev 1, Bootloader; design decision
+      `EnsureInitialized()` checks the configuration first: an invalid one is `InvalidArgument` and nothing is
+      sent. Until a start has succeeded every call that needs the chip, except a stop, returns `NotInitialized`
+      and sends nothing. No such call starts or resets the chip.
+    source: 19-101926 rev 1, Bootloader (device address); design decision
     safety: true
-    failure: A frame goes to another device, or a wait or limit is wrong.
+    failure: An unchecked chip is commanded, or a frame goes to another device.
     verify: [test]
     hardware: target
     status: proposed
-  - id: REQ-TMC9660-003
+  - id: REQ-TMC9660-048
     version: 1
     topic: Start
     text: >-
-      Before a successful start every call that needs the chip returns `NotInitialized` and sends nothing. No
-      such call starts or resets the chip as a side effect.
-    source: design decision
-    safety: true
-    failure: A chip that was never checked is commanded.
-    verify: [test]
-    hardware: target
-    status: proposed
-  - id: REQ-TMC9660-004
-    version: 1
-    topic: Start
-    text: >-
-      `EnsureInitialized()` succeeds only when the chip answers the identity `0x544D0001` in the configured
-      mode. A floating or garbled line is `NoDevice`, another identity is `DeviceIdMismatch`; the driver then
-      stays uninitialised.
+      A start succeeds only when the chip gives its identity `0x544D0001` in the configured mode and, in parameter
+      mode, answers to exactly one frame layout (`Refused` otherwise). No parameter is written before that. A
+      floating or garbled line is `NoDevice`, another part is `DeviceIdMismatch`.
     source: >-
-      19-101926 rev 1, Bootloader, GetInfo; Parameter Mode Reference Manual rev 0, GetInfo; Register Mode
-      Reference Manual rev 0, MCC_INFO_CHIP
+      19-101926 rev 1, Bootloader, GetInfo; Parameter Mode Reference Manual rev 0, GetInfo and Communication;
+      Register Mode Reference Manual rev 0, MCC_INFO_CHIP
     safety: true
-    failure: Another part, or nothing, is taken for the TMC9660 and commanded.
+    failure: Another part, or nothing, is commanded, or a write lands on another parameter.
     verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-005
+  - id: REQ-TMC9660-049
     version: 1
     topic: Start
     text: >-
-      In parameter mode no write leaves the driver before exactly one TMCL frame layout has answered the
-      read-only probe; otherwise the start returns `Refused`.
-    source: Parameter Mode Reference Manual rev 0, Communication; design decision
-    safety: true
-    failure: A write lands on another parameter, for example a protection limit.
-    verify: [test]
-    hardware: target
-    status: proposed
-  - id: REQ-TMC9660-006
-    version: 1
-    topic: Start
-    text: >-
-      A start never energises: it raises no DRV_EN, writes no commutation mode and sets no gate-driver enable.
-    source: design decision
+      A start never energises the motor: it raises no DRV_EN and sets no commutation mode or gate-driver enable.
+      With `Config::hardware_reset` DRV_EN is low before the chip is reset, or the start fails.
+    source: 19-101926 rev 1, Clock and Control Description; design decision
     safety: true
     failure: The motor moves or the bridge conducts at power-on.
     verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-007
-    version: 1
-    topic: Start
-    text: >-
-      With `Config::hardware_reset` the start drives DRV_EN low before it pulses RSTN, waits for the wake-up,
-      and fails when a pin cannot be driven.
-    source: 19-101926 rev 1, Clock and Control Description; design decision
-    safety: true
-    failure: The chip restarts with its gate driver enabled.
-    verify: [test]
-    hardware: bench
-    status: proposed
+
   # --- Drive enable ---
-  - id: REQ-TMC9660-008
+  - id: REQ-TMC9660-050
     version: 1
     topic: Drive enable
     text: >-
-      `EnableDrive()` accepts only commutation modes 1 to the highest documented one; any other returns
-      `InvalidArgument` and sends nothing.
-    source: Parameter Mode Reference Manual rev 0, COMMUTATION_MODE
-    safety: true
-    failure: An undefined commutation mode drives the motor.
-    verify: [test]
-    hardware: target
-    status: proposed
-  - id: REQ-TMC9660-009
-    version: 1
-    topic: Drive enable
-    text: >-
-      `EnableDrive()` returns `DeviceFault` and energises nothing while `GENERAL_ERROR_FLAGS` or
-      `GDRV_ERROR_FLAGS` is not zero, or cannot be read.
-    source: Parameter Mode Reference Manual rev 0, GENERAL_ERROR_FLAGS and GDRV_ERROR_FLAGS; design decision
+      `EnableDrive()` energises only after both of the chip's fault words read zero, in the order fault check,
+      DRV_EN, commutation mode. A latched or unreadable fault is `DeviceFault`, and an undocumented mode is
+      `InvalidArgument`.
+    source: >-
+      Parameter Mode Reference Manual rev 0, COMMUTATION_MODE, GENERAL_ERROR_FLAGS and GDRV_ERROR_FLAGS; 19-101926
+      rev 1, DRV_EN
     safety: true
     failure: A faulty power stage is switched on.
     verify: [test]
-    hardware: target
-    status: proposed
-  - id: REQ-TMC9660-010
-    version: 1
-    topic: Drive enable
-    text: >-
-      `EnableDrive()` reads both flag words, then raises DRV_EN, then writes `COMMUTATION_MODE`.
-    source: 19-101926 rev 1, DRV_EN; design decision
-    safety: true
-    failure: The bridge is energised before the fault check.
-    verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-011
+  - id: REQ-TMC9660-051
     version: 1
     topic: Drive enable
     text: >-
-      When a step of `EnableDrive()` fails after DRV_EN was asked for, the drive is stopped before the error
-      is returned, also when the write may have reached the chip.
-    source: design decision
+      When `EnableDrive()` or `GateDriverStart()` fails after it began to switch the drive on, the drive is
+      stopped before the error is returned.
+    source: Design decision
     safety: true
-    failure: A failed call leaves the motor driven.
+    failure: A failed call leaves the motor driven or a half-configured bridge enabled.
     verify: [test]
     hardware: target
     status: proposed
-  - id: REQ-TMC9660-012
+  - id: REQ-TMC9660-052
     version: 1
     topic: Drive enable
     text: >-
-      Outside `EnableDrive()` no parameter-mode call leaves System off: `SetParam()` refuses a non-zero
-      `COMMUTATION_MODE` and `ScriptDownload()` refuses a script that writes it, each sending nothing.
-    source: design decision
+      Of the driver's own writes only `EnableDrive()` and `GateDriverStart()` energise. `SetParam()`,
+      `ScriptDownload()`, `WriteReg()` and `UpdateReg()` refuse a value that would, and send nothing. A script
+      already stored on the chip is not covered (Safety page).
+    source: >-
+      Parameter Mode Reference Manual rev 0, COMMUTATION_MODE; Register Mode Reference Manual rev 0, MCC_GDRV_HW
+      and MCC_PWM_CONFIG; design decision
     safety: true
-    failure: The motor is energised by a call that checks no fault flag.
+    failure: The motor is energised by a call that checks no fault.
     verify: [test]
     hardware: target
     status: proposed
-  - id: REQ-TMC9660-013
+  - id: REQ-TMC9660-053
     version: 1
     topic: Drive enable
     text: >-
-      In register mode `WriteReg()` and `UpdateReg()` refuse to set an energising bit of `MCC_GDRV_HW` or
-      `MCC_PWM_CONFIG`; only `GateDriverStart()` sets them.
-    source: Register Mode Reference Manual rev 0, MCC_GDRV_HW and MCC_PWM_CONFIG; design decision
+      `GateDriverStart()` returns `Ok` only with fault reporting and protection enabled, read back, and no fault
+      latched. A configuration that does not fit the registers is refused, and a fault latched before the start is
+      kept, not cleared.
+    source: Register Mode Reference Manual rev 0, MCC_GDRV registers and Protection Setup
     safety: true
-    failure: The bridge is enabled without the start-up checks.
+    failure: The stage runs without its overcurrent and short protection, or a start hides a fault.
     verify: [test]
-    hardware: 'none: the refused write never reaches the chip; the host tests count the frames'
+    hardware: >-
+      none: a latched gate-driver fault or a shorted bridge cannot be made safely; needs a fault-injection fixture
     status: proposed
-  # --- Gate driver ---
-  - id: REQ-TMC9660-014
-    version: 1
-    topic: Gate driver
-    text: >-
-      `GateDriverStart()` returns `InvalidArgument` and sends nothing when a configuration word does not fit
-      its register.
-    source: Register Mode Reference Manual rev 0, MCC_GDRV registers
-    safety: true
-    failure: A truncated timing or protection word is applied.
-    verify: [test]
-    hardware: 'none: the refused configuration never reaches the chip'
-    status: proposed
-  - id: REQ-TMC9660-015
-    version: 1
-    topic: Gate driver
-    text: >-
-      `GateDriverStart()` returns `DeviceFault` without writing or clearing anything when a gate-driver fault
-      or undervoltage is latched (bootstrap flags excepted), and leaves the drive off.
-    source: Register Mode Reference Manual rev 0, MCC_GDRV_STATUS and MCC_GDRV_FAULT
-    safety: true
-    failure: A start overrides a fault and destroys its evidence.
-    verify: [test]
-    hardware: 'none: a latched gate-driver fault cannot be made safely on request'
-    status: proposed
-  - id: REQ-TMC9660-016
-    version: 1
-    topic: Gate driver
-    text: >-
-      After the bootstrap wait `GateDriverStart()` enables fault reporting and protection and reads both back;
-      a mismatch, or a fault that latches during the start, is an error.
-    source: Register Mode Reference Manual rev 0, Protection Setup; design decision
-    safety: true
-    failure: The stage runs without its overcurrent and short protection.
-    verify: [test]
-    hardware: 'none: a shorted bridge is destructive; needs a fault-injection fixture'
-    status: proposed
-  - id: REQ-TMC9660-017
-    version: 1
-    topic: Gate driver
-    text: Any failure after `GateDriverStart()` has begun to write ends with the drive switched off.
-    source: design decision
-    safety: true
-    failure: A half-configured bridge stays enabled.
-    verify: [test]
-    hardware: 'none: a bus failure at a chosen step cannot be made on the rig'
-    status: proposed
+
   # --- Stop ---
-  - id: REQ-TMC9660-018
+  - id: REQ-TMC9660-054
     version: 1
     topic: Stop
     text: >-
-      `DisableDrive()` is never refused: in every state, also before a start and after a reset, it drives
-      DRV_EN low and then sends the stop of the protocol last proved.
-    source: 19-101926 rev 1, DRV_EN; design decision
+      A stop is never refused. `DisableDrive()` and `Deinitialize()` drive DRV_EN low and send the stop in every
+      state, also before a start, after a reset and after an application start whose reply was lost. `MotorStop()`
+      waits for no check.
+    source: >-
+      19-101926 rev 1, DRV_EN and START_MOTOR_CTRL; Parameter Mode Reference Manual rev 0, MST; design decision
     safety: true
     failure: The motor cannot be stopped.
     verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-019
+  - id: REQ-TMC9660-055
     version: 1
     topic: Stop
     text: >-
-      A stop whose frame or reply fails is sent once more; in register mode both energising registers are then
-      read back and `VerifyFailed` is returned if one is still set.
-    source: design decision
+      A stop that may not have taken effect is never `Ok`. A lost stop is sent once more, and a register-mode stop
+      is read back. Without a DRV_EN hook, a chip that may still drive the PWM, or that cannot be addressed, is an
+      error.
+    source: Parameter Mode Reference Manual rev 0, System Off and IDLE_MOTOR_PWM_BEHAVIOR; design decision
     safety: true
-    failure: A lost stop is reported as done.
+    failure: The caller believes the motor is stopped while it is driven.
     verify: [test]
-    hardware: 'none: a lost frame at a chosen step cannot be made reliably'
+    hardware: >-
+      none: needs a board without a DRV_EN connection and a lost frame at a chosen step
     status: proposed
-  - id: REQ-TMC9660-020
+  - id: REQ-TMC9660-056
     version: 1
     topic: Stop
     text: >-
-      Without a DRV_EN hook the parameter-mode stop returns `Ok` only when `IDLE_MOTOR_PWM_BEHAVIOR` reads 1,
-      setting it first when needed.
-    source: Parameter Mode Reference Manual rev 0, System Off and IDLE_MOTOR_PWM_BEHAVIOR
-    safety: true
-    failure: System off keeps the PWM active and the stop says done.
-    verify: [test]
-    hardware: 'none: needs a board without a DRV_EN connection and a scope on the bridge'
-    status: proposed
-  - id: REQ-TMC9660-021
-    version: 1
-    topic: Stop
-    text: >-
-      `SetParam(IDLE_MOTOR_PWM_BEHAVIOR, 0)` returns `Refused` unless `Config::allow_pwm_in_system_off` is
-      set.
-    source: Parameter Mode Reference Manual rev 0, IDLE_MOTOR_PWM_BEHAVIOR; design decision
-    safety: true
-    failure: A later stop without DRV_EN leaves the PWM running.
-    verify: [test]
-    hardware: target
-    status: proposed
-  - id: REQ-TMC9660-022
-    version: 1
-    topic: Stop
-    text: >-
-      Without a DRV_EN hook, a stop that cannot address what the chip runs (no proved protocol, or a
-      bootloader that no longer answers) does not return `Ok`.
-    source: design decision
-    safety: true
-    failure: The caller believes the motor is stopped while an application drives it.
-    verify: [test]
-    hardware: 'none: needs a board without a DRV_EN connection and an unseen restart'
-    status: proposed
-  - id: REQ-TMC9660-023
-    version: 1
-    topic: Stop
-    text: >-
-      `Deinitialize()` sends the full stop in every state and leaves the driver uninitialised.
-    source: design decision
-    safety: true
-    failure: The drive stays on after the application gave the driver up.
-    verify: [test]
-    hardware: bench
-    status: proposed
-  - id: REQ-TMC9660-024
-    version: 1
-    topic: Stop
-    text: >-
-      `MotorStop()` sends the motor stop without a probe or canary read in front of it, and once more when it
-      fails.
-    source: Parameter Mode Reference Manual rev 0, MST; design decision
-    safety: true
-    failure: The stop is held back by a check that fails.
-    verify: [test]
-    hardware: 'none: the order of the frames is not visible without a bus analyser'
-    status: proposed
-  - id: REQ-TMC9660-025
-    version: 1
-    topic: Stop
-    text: >-
-      `ShortBrake()` never raises DRV_EN. It brakes (low-side FETs on) only when DRV_EN is high and
-      `GDRV_ERROR_FLAGS` reads zero; in every other state it coasts with the full stop and says which it did.
+      `ShortBrake()` brakes only when DRV_EN is already high and the gate driver has no fault; otherwise it coasts
+      with the full stop. It never raises DRV_EN, and it returns which of the two it did.
     source: Parameter Mode Reference Manual rev 0, COMMUTATION_MODE; design decision
     safety: true
-    failure: The caller is told the motor is braked while it coasts, or the bridge is enabled by a stop.
+    failure: The caller is told the motor is braked while it coasts, or a stop enables the bridge.
     verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-026
+  - id: REQ-TMC9660-057
     version: 1
     topic: Stop
     text: >-
-      `IsDriveOff()` answers from what the chip reads back: `COMMUTATION_MODE` 0 in parameter mode, both
-      energising registers clear in register mode.
-    source: design decision
+      `IsDriveOff()` answers from what the chip reads back, not from what the driver last sent.
+    source: >-
+      Parameter Mode Reference Manual rev 0, COMMUTATION_MODE; Register Mode Reference Manual rev 0, MCC_GDRV_HW
+      and MCC_PWM_CONFIG; design decision
     safety: true
     failure: A running drive is reported off.
     verify: [test]
     hardware: bench
     status: proposed
+
   # --- Faults and resets ---
-  - id: REQ-TMC9660-027
+  - id: REQ-TMC9660-058
     version: 1
     topic: Faults and resets
     text: >-
-      In parameter mode over SPI a `FIRST_CMD` status is `UnexpectedReset`: the driver becomes uninitialised
-      and writes nothing more.
-    source: Parameter Mode Reference Manual rev 0, SPI status
+      A chip reset that the bus, the canary variable, the watchdog flag or FAULTN shows is returned as
+      `UnexpectedReset`. The driver is then uninitialised and writes nothing more until the next start. The Safety
+      page lists what each bus can show.
+    source: >-
+      Parameter Mode Reference Manual rev 0, SPI status and GENERAL_ERROR_FLAGS; Register Mode Reference Manual
+      rev 0, SPI reply; 19-101926 rev 1, Bootloader status and FAULTN; design decision (A7, A18)
     safety: true
-    failure: A write reaches a chip that lost its configuration.
+    failure: A write reaches a chip that lost its configuration, or a restart goes unnoticed.
     verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-028
-    version: 1
-    topic: Faults and resets
-    text: >-
-      In parameter mode over UART a lost canary variable is `UnexpectedReset`, and the write that was about to
-      be sent is not sent.
-    source: design decision (ambiguity A7)
-    safety: true
-    failure: A write reaches a chip that lost its configuration.
-    verify: [test]
-    hardware: 'none: the rig uses SPI'
-    status: proposed
-  - id: REQ-TMC9660-029
-    version: 1
-    topic: Faults and resets
-    text: >-
-      In register mode over SPI a boot bit or a jumped datagram counter is `UnexpectedReset` and no write
-      follows.
-    source: Register Mode Reference Manual rev 0, SPI reply
-    safety: true
-    failure: A write reaches a chip that lost its configuration.
-    verify: [test]
-    hardware: 'none: the rig runs parameter mode'
-    status: proposed
-  - id: REQ-TMC9660-030
-    version: 1
-    topic: Faults and resets
-    text: >-
-      With `Config::faultn_is_reset`, FAULTN low outside the bootloader is `UnexpectedReset` in `Service()`
-      and before a register-mode UART write.
-    source: 19-101926 rev 1, FAULTN; design decision (A18)
-    safety: true
-    failure: A fault or restart goes unnoticed.
-    verify: [test]
-    hardware: bench
-    status: proposed
-  - id: REQ-TMC9660-031
-    version: 1
-    topic: Faults and resets
-    text: >-
-      `Service()` returns `UnexpectedReset` when `WATCHDOG_EVENT` appears that was not set at the start.
-    source: Parameter Mode Reference Manual rev 0, GENERAL_ERROR_FLAGS
-    safety: true
-    failure: A watchdog restart goes unnoticed.
-    verify: [test]
-    hardware: 'none: a watchdog reset cannot be provoked from outside without a script'
-    status: proposed
-  - id: REQ-TMC9660-032
-    version: 1
-    topic: Faults and resets
-    text: >-
-      In the bootloader over SPI a session-start or resumed status is `UnexpectedReset`, its data is not
-      returned and no write follows.
-    source: 19-101926 rev 1, Bootloader status
-    safety: true
-    failure: Stale data is used, or a word is written after a restart.
-    verify: [test]
-    hardware: 'none: the rig runs parameter mode'
-    status: proposed
-  - id: REQ-TMC9660-033
-    version: 1
-    topic: Faults and resets
-    text: >-
-      A start of the application whose write may have reached the chip is followed: the driver adopts the
-      application, stays in the bootloader that still answers, or speaks the application protocol for later
-      stops.
-    source: 19-101926 rev 1, Bootloader, START_MOTOR_CTRL; design decision
-    safety: true
-    failure: A running application cannot be stopped.
-    verify: [test]
-    hardware: 'none: needs a reply lost at exactly the start write'
-    status: proposed
+
   # --- Limits and commissioning ---
-  - id: REQ-TMC9660-034
+  - id: REQ-TMC9660-059
     version: 1
     topic: Limits and commissioning
     text: >-
-      `SetParam()` checks access, motor number, range and coded values against the parameter table; a bad one
-      returns `InvalidArgument` and sends nothing.
-    source: Parameter Mode Reference Manual rev 0, parameter tables
+      `SetParam()` sends nothing for a value the parameter table does not allow (`InvalidArgument`), or one that
+      would keep the PWM on after a stop (`Refused`, unless `Config::allow_pwm_in_system_off` is set).
+    source: Parameter Mode Reference Manual rev 0, parameter tables and IDLE_MOTOR_PWM_BEHAVIOR; design decision
     safety: true
-    failure: A current, voltage or speed limit is set to a wrong value.
+    failure: A current, voltage or speed limit is set to a wrong value, or a later stop leaves the PWM on.
     verify: [test]
     hardware: target
     status: proposed
-  - id: REQ-TMC9660-035
+  - id: REQ-TMC9660-060
     version: 1
     topic: Limits and commissioning
     text: >-
-      `SetParam(MOTOR_TYPE)` and `FactoryDefault()` are refused while `COMMUTATION_MODE` is not 0;
-      `FactoryDefault()` also needs `confirm`.
-    source: Parameter Mode Reference Manual rev 0, MOTOR_TYPE and FactoryDefault; design decision
+      The chip is not reconfigured, rebooted or put to sleep with the drive on. A change of motor type and a
+      factory reset are refused; `ReturnToBootloader()` and `PowerDown()` stop the drive first and go no further
+      when that fails.
+    source: >-
+      Parameter Mode Reference Manual rev 0, MOTOR_TYPE, FactoryDefault and power down; 19-101926 rev 1, erratum
+      3; design decision
     safety: true
-    failure: The motor model changes while the bridge drives it.
+    failure: The chip changes its motor model or restarts while the bridge is driven.
     verify: [test]
     hardware: bench
     status: proposed
-  - id: REQ-TMC9660-036
+  - id: REQ-TMC9660-061
     version: 1
     topic: Limits and commissioning
     text: >-
-      `BlWriteConfig()` and `BlStartApplication()` refuse to start with a reserved boot mode or a clock other
-      than 40 MHz, and write nothing.
-    source: 19-101926 rev 1, Bootloader, Configuration
-    safety: true
-    failure: An application starts with wrong timing.
-    verify: [test]
-    hardware: 'none: the rig does not write the boot configuration'
-    status: proposed
-  - id: REQ-TMC9660-037
-    version: 1
-    topic: Limits and commissioning
-    text: >-
-      `BlWriteConfig()` changes the LDO configuration only with `allow_ldo_change`.
-    source: 19-101926 rev 1, Bootloader, Configuration
-    safety: true
-    failure: A supply voltage is changed and parts on the board are damaged.
-    verify: [test]
-    hardware: 'none: a wrong LDO voltage can damage the rig'
-    status: proposed
-  - id: REQ-TMC9660-038
-    version: 1
-    topic: Limits and commissioning
-    text: >-
-      `BlWriteConfig()` writes the boot-mode word last, after every other word read back as written and, for a
-      start, the PLL reads locked.
+      No application is started with a reserved boot mode or a clock other than 40 MHz. `BlWriteConfig()` writes
+      the boot mode last, once every other word read back as written and, for a start, the PLL is locked. It
+      changes a supply voltage only with `allow_ldo_change`.
     source: 19-101926 rev 1, Bootloader, Configuration; design decision
     safety: true
-    failure: The application starts from a half-written configuration.
+    failure: An application starts with wrong timing or half a configuration, or a supply voltage damages the board.
     verify: [test]
-    hardware: 'none: the rig does not write the boot configuration'
+    hardware: >-
+      none: the rig does not write the boot configuration, and a wrong LDO voltage can damage it
     status: proposed
-  - id: REQ-TMC9660-039
+  - id: REQ-TMC9660-062
     version: 1
     topic: Limits and commissioning
     text: >-
-      The driver never writes OTP or the configuration bank through `BlWrite32()`, and exposes no OTP burn.
+      The driver never writes the one-time-programmable memory: `BlWrite32()` refuses it and the configuration
+      bank, and there is no call that burns it.
     source: 19-101926 rev 1, OTP and Errata; design decision
     safety: true
     failure: The part is permanently misconfigured.
     verify: [test]
-    hardware: 'none: the refused write never reaches the chip'
+    hardware: >-
+      none: the refused write never reaches the chip
     status: proposed
-  - id: REQ-TMC9660-040
-    version: 1
-    topic: Limits and commissioning
-    text: >-
-      `ReturnToBootloader()` stops the drive first and sends `Boot` only after `COMMUTATION_MODE` reads 0.
-    source: 19-101926 rev 1, Errata, erratum 3
-    safety: true
-    failure: The chip reboots with the bridge energised.
-    verify: [test]
-    hardware: 'none: the rig does not leave parameter mode'
-    status: proposed
-  - id: REQ-TMC9660-041
-    version: 1
-    topic: Limits and commissioning
-    text: >-
-      `PowerDown()` stops the drive first and sends no power-down command when that stop failed or saw a
-      reset.
-    source: Parameter Mode Reference Manual rev 0, power down; design decision
-    safety: true
-    failure: The chip is put to sleep with the bridge driven.
-    verify: [test]
-    hardware: 'none: the rig cannot make the stop fail'
-    status: proposed
+
   # --- Communication errors ---
-  - id: REQ-TMC9660-042
+  - id: REQ-TMC9660-063
     version: 1
     topic: Communication errors
-    text: A failing port call is returned as `Bus` or `Timeout`, and a call that fails returns no value.
-    source: design decision
+    text: >-
+      A call that fails returns an error and no value: a failed transfer is `Bus` or `Timeout`, a corrupted or
+      foreign reply is `Crc` or `BadReply`, and an error status of the chip is `Nack`, kept for `GetLastReply()`.
+    source: 19-101926 rev 1, UART framing; Parameter Mode Reference Manual rev 0, reply format and TMCL status codes
     safety: true
-    failure: A zero or stale value is taken as measured.
+    failure: A zero, stale, corrupted or foreign value is taken as measured.
     verify: [test]
     hardware: target
     status: proposed
-  - id: REQ-TMC9660-043
+  - id: REQ-TMC9660-064
     version: 1
     topic: Communication errors
     text: >-
-      A reply with a wrong checksum, address, host or echoed command is `BadReply` or `Crc` and its value is
-      discarded.
-    source: 19-101926 rev 1, UART framing; Parameter Mode Reference Manual rev 0, reply format
+      A retry asks again for the reply and never repeats a command, except a stop, and ends in `Busy`. A late UART
+      reply is drained before the next request, so it never answers another one.
+    source: Parameter Mode Reference Manual rev 0, SPI status; 19-101926 rev 1, Bootloader status; design decision
     safety: true
-    failure: A corrupted or foreign value is used.
+    failure: A command with an effect runs twice, or an old value answers a new request.
     verify: [test]
-    hardware: 'none: a corrupted reply cannot be injected on the rig'
-    status: proposed
-  - id: REQ-TMC9660-044
-    version: 1
-    topic: Communication errors
-    text: >-
-      Over SPI only the reply request is repeated, at most `spi_reply_retries` times, then `Busy`; a command
-      is never sent twice by a retry.
-    source: Parameter Mode Reference Manual rev 0, SPI status; 19-101926 rev 1, Bootloader status
-    safety: true
-    failure: A command with an effect runs twice.
-    verify: [test]
-    hardware: 'none: a busy chip cannot be provoked on request'
-    status: proposed
-  - id: REQ-TMC9660-045
-    version: 1
-    topic: Communication errors
-    text: >-
-      On UART, after a failed exchange the line is drained before the next request (a stop is sent first);
-      when the drain fails nothing is sent.
-    source: design decision
-    safety: true
-    failure: A late reply answers the next request.
-    verify: [test]
-    hardware: 'none: the rig uses SPI'
-    status: proposed
-  - id: REQ-TMC9660-046
-    version: 1
-    topic: Communication errors
-    text: An error status of the chip is returned as `Nack` and kept for `GetLastReply()`.
-    source: Parameter Mode Reference Manual rev 0, TMCL status codes
-    safety: false
-    verify: [test]
-    hardware: target
+    hardware: >-
+      none: a busy chip and a late reply cannot be provoked on the rig
     status: proposed

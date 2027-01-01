@@ -16,7 +16,7 @@ Config Cfg() {
 }
 } // namespace
 
-// Verifies: REQ-TMC9660-045
+// Verifies: REQ-TMC9660-064
 TEST_CASE("A late reply does not shift the next read, with a port that does not flush") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -50,7 +50,7 @@ TEST_CASE("A late reply with a port that flushes: nothing stale is left") {
   CHECK_EQ(r.state.wire.stale_bytes_seen, 0);
 }
 
-// Verifies: REQ-TMC9660-045
+// Verifies: REQ-TMC9660-064
 TEST_CASE("A corrupted reply also resynchronises before the next request") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -113,7 +113,7 @@ TEST_CASE("Register and bootloader UART resynchronise too") {
   CHECK(m.value != kChipId);
 }
 
-// Verifies: REQ-TMC9660-045
+// Verifies: REQ-TMC9660-064
 TEST_CASE("A drain that fails leaves the line dirty: no stale reply answers a later read") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());

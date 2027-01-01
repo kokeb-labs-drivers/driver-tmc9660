@@ -60,8 +60,9 @@ struct Board {
   }
 };
 
-bool Failed(const std::string& log, const char* requirement) {
-  return log.find(std::string(requirement) + " FAIL") != std::string::npos;
+/// The step whose text starts with `step` has a FAIL line.
+bool Failed(const std::string& log, const char* step) {
+  return log.find(std::string(" FAIL hw ") + step) != std::string::npos;
 }
 
 } // namespace
@@ -82,16 +83,16 @@ int main() {
   }
   const struct {
     Broken broken;
-    const char* requirement;
-  } cases[] = {{Broken::DrvEnStuckHigh, "REQ-TMC9660-018"},
-               {Broken::SdoAlwaysThere, "REQ-TMC9660-004"},
-               {Broken::NoFaultn, "REQ-TMC9660-030"},
-               {Broken::NoPowerCycle, "REQ-TMC9660-027"}};
+    const char* step;
+  } cases[] = {{Broken::DrvEnStuckHigh, "DisableDrive: "},
+               {Broken::SdoAlwaysThere, "no SDO: "},
+               {Broken::NoFaultn, "FAULTN low: "},
+               {Broken::NoPowerCycle, "a power cycle is seen"}};
   for (const auto& c : cases) {
     Board board(c.broken);
     BenchTest<Board> test(board);
     static_cast<void>(test.Run("host"));
-    expect(Failed(board.log, c.requirement), c.requirement);
+    expect(Failed(board.log, c.step), c.step);
   }
   return (bad == 0) ? 0 : 1;
 }

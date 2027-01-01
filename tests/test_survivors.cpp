@@ -38,7 +38,7 @@ void ExpectResyncBefore(R& r, Call call) {
 
 // --- R2-2: the bootloader SPI command runs once, after a probe ----------------------------------
 
-// Verifies: REQ-TMC9660-044
+// Verifies: REQ-TMC9660-064
 TEST_CASE("Bootloader SPI: BUSY never repeats the command, the model counts executions") {
   SpiRig r(Phase::Bootloader, Cfg(Mode::Bootloader));
   REQUIRE(r.Start());
@@ -48,7 +48,7 @@ TEST_CASE("Bootloader SPI: BUSY never repeats the command, the model counts exec
   CHECK_EQ(r.state.chip.FlashWord(0x100U), 7U);
 }
 
-// Verifies: REQ-TMC9660-032
+// Verifies: REQ-TMC9660-058
 TEST_CASE("Bootloader SPI: a command with an effect is not sent first after an unseen reset") {
   SpiRig r(Phase::Bootloader, Cfg(Mode::Bootloader));
   REQUIRE(r.Start());
@@ -117,7 +117,7 @@ TEST_CASE("UART: two stale replies in the line are both drained") {
 
 // --- start-up and the other guards --------------------------------------------------------------
 
-// Verifies: REQ-TMC9660-007
+// Verifies: REQ-TMC9660-049
 TEST_CASE("Hardware reset: a pin that cannot be driven or released fails the start") {
   for (int k = 0; k < 3; ++k) { // DRV_EN low, RSTN asserted, RSTN released
     Config c = Cfg(Mode::Parameter);
@@ -154,7 +154,7 @@ TEST_CASE("BlWriteConfig: the boot-mode word is read back after it is written") 
   CHECK_EQ(r.drv.BlWriteConfig(next).error, Error::VerifyFailed);
 }
 
-// Verifies: REQ-TMC9660-041
+// Verifies: REQ-TMC9660-060
 TEST_CASE("PowerDown does not go on after a stop that failed") {
   SpiFullRig r(Phase::Parameter, Cfg(Mode::Parameter));
   REQUIRE(r.Start());
@@ -166,7 +166,7 @@ TEST_CASE("PowerDown does not go on after a stop that failed") {
   CHECK_EQ(r.state.chip.GlobalValue(0U, global0::GO_TO_TIMEOUT_POWER_DOWN_STATE), 0);
 }
 
-// Verifies: REQ-TMC9660-029
+// Verifies: REQ-TMC9660-058
 TEST_CASE("Register SPI: a reset between the baseline datagram and the next one is seen") {
   SpiFullRig q(Phase::Register, Cfg(Mode::Register));
   q.state.reset_at_transfer = 1; // the baseline is transfer 0, the identity read transfer 1

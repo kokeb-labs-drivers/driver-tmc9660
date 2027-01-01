@@ -87,19 +87,19 @@ TEST_CASE("No DRV_EN hook, UART: a stop after a late reply ends Ok with the PWM 
   CHECK_EQ(r.state.wire.Pending(), 0U);
 }
 
-// Verifies: REQ-TMC9660-019
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No DRV_EN hook: a stop whose frame is lost is sent again, SPI and UART") {
   StopAfterLostFrame<SpiRig>();
   StopAfterLostFrame<UartRig>();
 }
 
-// Verifies: REQ-TMC9660-019
+// Verifies: REQ-TMC9660-055
 TEST_CASE("With a DRV_EN hook a lost stop frame is sent again too") {
   StopAfterLostFrame<SpiFullRig>();
   StopAfterLostFrame<UartFullRig>();
 }
 
-// Verifies: REQ-TMC9660-024
+// Verifies: REQ-TMC9660-054
 TEST_CASE("UART: MotorStop after a late reply is confirmed by its repeat") {
   UartRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -112,7 +112,7 @@ TEST_CASE("UART: MotorStop after a late reply is confirmed by its repeat") {
 
 // --- R3-2: a failed EnableDrive() stops the drive ------------------------------------------------
 
-// Verifies: REQ-TMC9660-011
+// Verifies: REQ-TMC9660-051
 TEST_CASE("EnableDrive: a failure after the COMMUTATION_MODE write stops the drive, no hook") {
   EnableFailureStops<SpiRig, true>();
   EnableFailureStops<UartRig, false>(); // a lost UART frame never reaches the chip: see below
@@ -126,7 +126,7 @@ TEST_CASE("EnableDrive: a failure after the COMMUTATION_MODE write stops the dri
   CHECK(!u.state.chip.PwmActive());
 }
 
-// Verifies: REQ-TMC9660-011
+// Verifies: REQ-TMC9660-051
 TEST_CASE("EnableDrive: a failure after the COMMUTATION_MODE write stops the drive, with hook") {
   EnableFailureStops<SpiFullRig, true>();
 }
@@ -150,7 +150,7 @@ TEST_CASE("Register UART with faultn_is_reset and FAULTN low: the stop still zer
 
 // --- m2: a bootloader SPI read after an unseen reset ---------------------------------------------
 
-// Verifies: REQ-TMC9660-032
+// Verifies: REQ-TMC9660-058
 TEST_CASE("Bootloader SPI: a read after an unseen reset is UnexpectedReset, not data") {
   SpiRig r(Phase::Bootloader, Cfg(Mode::Bootloader));
   REQUIRE(r.Start());

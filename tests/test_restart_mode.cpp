@@ -48,7 +48,7 @@ TEST_CASE("A failed restart keeps the protocol: the stop reaches the application
   StopAfterFailedRestart<SpiFullRig>();
 }
 
-// Verifies: REQ-TMC9660-022
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No DRV_EN hook and no proved protocol: DisableDrive() is not a silent Ok") {
   StopUnknownProtocolNoHook<SpiRig>();
   StopUnknownProtocolNoHook<UartRig>();
@@ -69,7 +69,7 @@ TEST_CASE("Initialised in the bootloader, the stop without a hook is Ok: the gat
 
 // --- round 4 minors: guards no other test pinned ------------------------------------------------
 
-// Verifies: REQ-TMC9660-019
+// Verifies: REQ-TMC9660-055
 TEST_CASE("Register-mode stop: a failed read-back is reported, whichever word") {
   for (int k = 2; k < 4; ++k) { // UART: write GDRV_HW, write PWM_CONFIG, read GDRV_HW, read PWM
     UartFullRig r(Phase::Register, ConfigFor(Mode::Register));
@@ -80,7 +80,7 @@ TEST_CASE("Register-mode stop: a failed read-back is reported, whichever word") 
   }
 }
 
-// Verifies: REQ-TMC9660-011
+// Verifies: REQ-TMC9660-051
 TEST_CASE("EnableDrive: a DRV_EN that cannot be raised is dropped again") {
   SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());
@@ -91,7 +91,7 @@ TEST_CASE("EnableDrive: a DRV_EN that cannot be raised is dropped again") {
   CHECK_EQ(r.state.chip.energise_events, 0);
 }
 
-// Verifies: REQ-TMC9660-040
+// Verifies: REQ-TMC9660-060
 TEST_CASE("ReturnToBootloader: a stop whose pin write fails sends no Boot") {
   SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());
@@ -101,7 +101,7 @@ TEST_CASE("ReturnToBootloader: a stop whose pin write fails sends no Boot") {
   CHECK(r.drv.GetMode() == Mode::Parameter);
 }
 
-// Verifies: REQ-TMC9660-018, REQ-TMC9660-024
+// Verifies: REQ-TMC9660-054
 TEST_CASE("SPI: the stops send their command first, never a probe in front of it") {
   SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(r.Start());

@@ -14,7 +14,7 @@ using namespace tmc9660_test;
 
 static_assert(std::is_nothrow_constructible_v<TMC9660<SpiMin>, SpiMin&, const Config&>);
 
-// Verifies: REQ-TMC9660-001, REQ-TMC9660-002
+// Verifies: REQ-TMC9660-047
 TEST_CASE("The constructor keeps the Config and calls nothing; a bad Config is never sent") {
   Config c = ConfigFor(Mode::Parameter);
   c.boot_timeout_ms = 0;
@@ -31,7 +31,7 @@ TEST_CASE("The constructor keeps the Config and calls nothing; a bad Config is n
   CHECK_EQ(u.state.transfers, 0);
 }
 
-// Verifies: REQ-TMC9660-006
+// Verifies: REQ-TMC9660-049
 TEST_CASE("A start energises nothing, in every mode, with and without a hardware reset") {
   for (const bool reset : {false, true}) {
     for (const Mode mode : {Mode::Bootloader, Mode::Parameter, Mode::Register}) {
@@ -54,7 +54,7 @@ TEST_CASE("A start energises nothing, in every mode, with and without a hardware
   }
 }
 
-// Verifies: REQ-TMC9660-009, REQ-TMC9660-010
+// Verifies: REQ-TMC9660-050
 TEST_CASE("EnableDrive checks both fault words before it touches DRV_EN") {
   for (const unsigned flags : {299U, 300U}) {
     SpiFullRig r(Phase::Parameter, ConfigFor(Mode::Parameter));
@@ -70,7 +70,7 @@ TEST_CASE("EnableDrive checks both fault words before it touches DRV_EN") {
   }
 }
 
-// Verifies: REQ-TMC9660-042
+// Verifies: REQ-TMC9660-063
 TEST_CASE("A failed transfer is Bus and the call returns no value") {
   SpiRig p(Phase::Parameter, ConfigFor(Mode::Parameter));
   REQUIRE(p.Start());

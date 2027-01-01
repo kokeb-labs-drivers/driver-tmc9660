@@ -154,7 +154,7 @@ TEST_CASE("UART: a budget below one poll still polls once") {
   CHECK_EQ(r.state.transfers - r.state.drains, 1);
 }
 
-// Verifies: REQ-TMC9660-004
+// Verifies: REQ-TMC9660-048
 TEST_CASE("A chip of another type is DeviceIdMismatch at the end of the boot wait") {
   Config c = ConfigFor(Mode::Parameter);
   c.hardware_reset = true;
@@ -176,7 +176,7 @@ TEST_CASE("A slow UART reply timeout still leaves the first poll after T_WAKE") 
 
 // --- m5: bootloader mode without a DRV_EN hook recovers from an unseen restart ------------------
 
-// Verifies: REQ-TMC9660-022
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No hook, bootloader adopted, unseen restart into an application: stop, then recover") {
   SpiRig r(Phase::Bootloader, BlCfg());
   r.state.chip.SetCfgWord(2U, 2U); // the power-up configuration names parameter mode, no start

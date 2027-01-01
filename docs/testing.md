@@ -70,13 +70,13 @@ reserved-mode starts, OTP and configuration writes, all-zero frames.
 
 **Requirements traced to host tests; not verified on hardware; not certified.**
 
-[`docs/requirements.yml`](requirements.yml) lists what the driver promises about safety-relevant behaviour, one testable
-statement per entry with its source. Every entry is `proposed`: nobody has approved them yet. The list does not claim to
-be complete. A test names the requirements it verifies in one comment line above it, and the code of a safety
-requirement names it too:
+[`docs/requirements.yml`](requirements.yml) lists what a user of the driver relies on, one testable promise per entry
+with its source; it is not a list of functions or tests. What one rule means in each mode is on [Safety](safety.md).
+Every entry is `proposed`: nobody has approved them yet. The list does not claim to be complete. A test names the
+requirements it verifies in one comment line above it, and the code of a safety requirement names it too:
 
 ```cpp
-// Verifies: REQ-TMC9660-009
+// Verifies: REQ-TMC9660-050
 TEST_CASE("EnableDrive checks both fault words before it touches DRV_EN") {
 ```
 
@@ -90,16 +90,16 @@ python3 ../ci-tools/tools/traceability/traceability.py write
 When a requirement changes its meaning, raise its `version`; every tag must then name the new one. Results never go into
 the repository: the `Traceability` job reads them from the host tests of the same run and keeps the matrix in the run's
 `traceability` artifact. The hardware column says "not run"; [Bench rig](bench-rig.md) is the test for it. For now the
-job only reports: a finding is a warning. [`tools/mutants/requirements.txt`](../tools/mutants/requirements.txt) holds one
-code break per requirement, each of which a linked test catches.
+job only reports: a finding is a warning. [`tools/mutants/requirements.txt`](../tools/mutants/requirements.txt) holds
+one code break per requirement, each of which a linked test catches.
 
 ## Fuzz tests
 
-Everything the driver reads comes from the chip over the bus. [`tests/fuzz/fuzz_tmc9660.cpp`](../tests/fuzz/fuzz_tmc9660.cpp)
-lets libFuzzer choose a mode, a bus and a configuration, then up to 64 driver calls, and on every bus transfer what the
-bus does: pass it to the model, fail it, flip bits or replace what the chip sent. Between calls it can reset the chip,
-raise a fault or change the chip identity. After every call it checks the driver's promises and aborts, naming the
-line, when one breaks:
+Everything the driver reads comes from the chip over the bus.
+[`tests/fuzz/fuzz_tmc9660.cpp`](../tests/fuzz/fuzz_tmc9660.cpp) lets libFuzzer choose a mode, a bus and a configuration,
+then up to 64 driver calls, and on every bus transfer what the bus does: pass it to the model, fail it, flip bits or
+replace what the chip sent. Between calls it can reset the chip, raise a fault or change the chip identity. After every
+call it checks the driver's promises and aborts, naming the line, when one breaks:
 
 - a failed call returns an `Error` the enum defines and `T{}`;
 - before `EnsureInitialized()` no call makes a transfer, and `InvalidArgument` means nothing was sent;
@@ -134,8 +134,8 @@ A test suite that passes proves little unless it fails when the guard it claims 
 [`tools/mutants/mutants.py`](../tools/mutants/mutants.py) applies 181 one-edit mutants to a scratch copy of `inc/`,
 `src/` and `tests/`, one at a time, builds the unit tests and runs them. A mutant is killed when a test fails or a
 `static_assert` stops the build; an edit that does not compile is reported as broken and fails the run. The mutants are
-the safety guards of [Safety](safety.md) (the flag reads before enabling, the commutation-mode range, the refusals,
-the pin-first stop, the reset evidence on every transport, the retry boundaries, the configuration guards, the energising
+the safety guards of [Safety](safety.md) (the flag reads before enabling, the commutation-mode range, the refusals, the
+pin-first stop, the reset evidence on every transport, the retry boundaries, the configuration guards, the energising
 masks and guards, the datagram counter and boot bit), the argument checks, and the CRC polynomial.
 
 ```bash
