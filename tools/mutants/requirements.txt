@@ -3,207 +3,191 @@
 # applied alone and a test tagged with that requirement failed. mutants.py holds the guard mutants; run this file after
 # changing a requirement or its tests (docs/testing.md).
 
-REQ-TMC9660-001-a | inc/tmc9660.hpp | the constructor stores the configuration
+REQ-TMC9660-047-a | inc/tmc9660.hpp | the constructor stores the configuration
 - : port_(port), config_(config), mode_(config.mode), bl_app_mode_(config.mode) {}
 + : port_(port), config_(), mode_(config.mode), bl_app_mode_(config.mode) { (void)config; }
 
-REQ-TMC9660-002-a | src/tmc9660.ipp | the configuration is not validated at the start
+REQ-TMC9660-047-b | src/tmc9660.ipp | the configuration is not validated at the start
 - if (Validate(config_) != Error::Ok) {
 -     return fail
 + if (false) {
 +     return fail
 
-REQ-TMC9660-003-a | src/tmc9660.ipp | calls before the start are not refused
+REQ-TMC9660-047-c | src/tmc9660.ipp | calls before the start are not refused
 - if (!initialized_) {
 -     return Error::NotInitialized;
 -   }
 -   if (mode_ != m) {
 + if (mode_ != m) {
 
-REQ-TMC9660-004-a | src/tmc9660.ipp | any identity is accepted
+REQ-TMC9660-048-a | src/tmc9660.ipp | any identity is accepted
 - if (id == kChipId) {
 + if (true) {
 
-REQ-TMC9660-005-a | src/tmc9660.ipp | two answering layouts are accepted
+REQ-TMC9660-048-b | src/tmc9660.ipp | two answering layouts are accepted
 - if (answered != 1U) {
 + if (answered == 0U) {
 
-REQ-TMC9660-006-a | src/tmc9660.ipp | a start raises DRV_EN
+REQ-TMC9660-049-a | src/tmc9660.ipp | a start raises DRV_EN
 -   initialized_ = true;
 -   if constexpr (!detail::HasGpioSet<Port>) {
 +   initialized_ = true;
 +   static_cast<void>(setDrvEn(GpioSignal::ACTIVE));
 +   if constexpr (!detail::HasGpioSet<Port>) {
 
-REQ-TMC9660-007-a | src/tmc9660.ipp | the reset pulse leaves DRV_EN alone
+REQ-TMC9660-049-b | src/tmc9660.ipp | the reset pulse leaves DRV_EN alone
 - if (!setDrvEn(GpioSignal::INACTIVE).ok() ||
 -         !port_
 + if (!port_
 
-REQ-TMC9660-008-a | src/tmc9660.ipp | mode 0 is accepted
+REQ-TMC9660-050-a | src/tmc9660.ipp | mode 0 is accepted
 - if ((commutation_mode == 0U) || (commutation_mode
 + if ((false) || (commutation_mode
 
-REQ-TMC9660-009-a | src/tmc9660.ipp | the gate-driver flags are not looked at
+REQ-TMC9660-050-b | src/tmc9660.ipp | the gate-driver flags are not looked at
 - if ((err.value != 0) || (gdrv.value != 0)) {
 + if (err.value != 0) {
 
-REQ-TMC9660-010-a | src/tmc9660.ipp | DRV_EN is raised before the flags are read
+REQ-TMC9660-050-c | src/tmc9660.ipp | DRV_EN is raised before the flags are read
 -   // Guards first: nothing is energised until both flag words read back zero.
 - 
 +   static_cast<void>(setDrvEn(GpioSignal::ACTIVE));
 + 
 
-REQ-TMC9660-011-a | src/tmc9660.ipp | a failed commutation write is not undone
+REQ-TMC9660-051-a | src/tmc9660.ipp | a failed commutation write is not undone
 -     static_cast<void>(DisableDrive());
 -     return Result<void>::Failure(w.error);
 +     return Result<void>::Failure(w.error);
 
-REQ-TMC9660-012-a | src/tmc9660.ipp | SetParam may leave System off
-- (param == Param::COMMUTATION_MODE) && (value != kSystemOff)
-+ false
-
-REQ-TMC9660-013-a | src/tmc9660.ipp | the energising guard of MCC_GDRV_HW is gone
-- ((value & detail::kGdrvHwEnergise) != 0U)) {
--     return Error::Refused;
-+ false) {
-+     return Error::Refused;
-
-REQ-TMC9660-014-a | src/tmc9660.ipp | the configuration words are not checked
-- if (!detail::GdrvConfigValid(config)) {
-+ if (false) {
-
-REQ-TMC9660-015-a | src/tmc9660.ipp | a latched fault is cleared and ignored
--   if (before.value) {
--     static_cast<void>(DisableDrive());
-+   if (false) {
-+     static_cast<void>(DisableDrive());
-
-REQ-TMC9660-016-a | src/tmc9660.ipp | the protection read-back is not compared
-- if (((se.value & detail::WritableMask(regs::MCC_GDRV_STATUS_EN)) != config.status_en) ||
--       ((pe.value & detail::WritableMask(regs::MCC_GDRV_PROT_EN)) != config.prot_en)) {
-+ if (false) {
-
-REQ-TMC9660-016-b | src/tmc9660.ipp | a trip after the protections is ignored
--     } else if (tripped.value) {
-+     } else if (false) {
-
-REQ-TMC9660-017-a | src/tmc9660.ipp | a failed start is not switched off
+REQ-TMC9660-051-b | src/tmc9660.ipp | a failed start is not switched off
 -   if (!r.ok()) {
 -     static_cast<void>(DisableDrive());
 -   }
 -   return r;
 +   return r;
 
-REQ-TMC9660-018-a | src/tmc9660.ipp | DisableDrive leaves DRV_EN
+REQ-TMC9660-052-a | src/tmc9660.ipp | SetParam may leave System off
+- (param == Param::COMMUTATION_MODE) && (value != kSystemOff)
++ false
+
+REQ-TMC9660-052-b | src/tmc9660.ipp | the energising guard of MCC_GDRV_HW is gone
+- ((value & detail::kGdrvHwEnergise) != 0U)) {
+-     return Error::Refused;
++ false) {
++     return Error::Refused;
+
+REQ-TMC9660-053-a | src/tmc9660.ipp | the configuration words are not checked
+- if (!detail::GdrvConfigValid(config)) {
++ if (false) {
+
+REQ-TMC9660-053-b | src/tmc9660.ipp | a latched fault is cleared and ignored
+-   if (before.value) {
+-     static_cast<void>(DisableDrive());
++   if (false) {
++     static_cast<void>(DisableDrive());
+
+REQ-TMC9660-053-c | src/tmc9660.ipp | the protection read-back is not compared
+- if (((se.value & detail::WritableMask(regs::MCC_GDRV_STATUS_EN)) != config.status_en) ||
+-       ((pe.value & detail::WritableMask(regs::MCC_GDRV_PROT_EN)) != config.prot_en)) {
++ if (false) {
+
+REQ-TMC9660-053-d | src/tmc9660.ipp | a trip after the protections is ignored
+-     } else if (tripped.value) {
++     } else if (false) {
+
+REQ-TMC9660-054-a | src/tmc9660.ipp | DisableDrive leaves DRV_EN
 - Result<void> first = setDrvEn(GpioSignal::INACTIVE);
 + Result<void> first = Result<void>::Success();
 
-REQ-TMC9660-019-a | src/tmc9660.ipp | the parameter stop is sent once
+REQ-TMC9660-054-b | src/tmc9660.ipp | Deinitialize sends nothing after a reset
+- const Result<void> r = DisableDrive();
+-   initialized_ = false;
++ const Result<void> r = initialized_ ? DisableDrive() : Result<void>::Success();
++   initialized_ = false;
+
+REQ-TMC9660-054-c | src/tmc9660.ipp | the motor stop is not repeated
+- false); // a stop is never gated by a probe
+-   if (!r.ok()) {
++ false); // a stop is never gated by a probe
++   if (false) {
+
+REQ-TMC9660-054-d | src/tmc9660.ipp | a lost start write is not followed
+- if ((w.error == Error::Nack) || (w.error == Error::UnexpectedReset)) {
++ if (!w.ok()) {
+
+REQ-TMC9660-055-a | src/tmc9660.ipp | the parameter stop is sent once
 -     r = tmclRaw(stop, false, false);
 -   }
 -   if (!r.ok()) {
 +   }
 +   if (!r.ok()) {
 
-REQ-TMC9660-020-a | src/tmc9660.ipp | no look at IDLE_MOTOR_PWM_BEHAVIOR
+REQ-TMC9660-055-b | src/tmc9660.ipp | no look at IDLE_MOTOR_PWM_BEHAVIOR
 - return idleSafe(stop); // no DRV_EN pin to fall back on: System off must switch the PWM off
 + return Result<void>::Success();
 
-REQ-TMC9660-021-a | src/tmc9660.ipp | 0 is never refused
-- (param == Param::IDLE_MOTOR_PWM_BEHAVIOR) && (value == 0) &&
--       !config_.allow_pwm_in_system_off
-+ false
-
-REQ-TMC9660-022-a | src/tmc9660.ipp | an unaddressable chip is reported stopped
+REQ-TMC9660-055-c | src/tmc9660.ipp | an unaddressable chip is reported stopped
 - chip = Result<void>::Failure(Error::NotInitialized);
 -   } else if constexpr
 + chip = Result<void>::Success();
 +   } else if constexpr
 
-REQ-TMC9660-023-a | src/tmc9660.ipp | Deinitialize sends nothing after a reset
-- const Result<void> r = DisableDrive();
--   initialized_ = false;
-+ const Result<void> r = initialized_ ? DisableDrive() : Result<void>::Success();
-+   initialized_ = false;
-
-REQ-TMC9660-024-a | src/tmc9660.ipp | the motor stop is not repeated
-- false); // a stop is never gated by a probe
--   if (!r.ok()) {
-+ false); // a stop is never gated by a probe
-+   if (false) {
-
-REQ-TMC9660-025-a | src/tmc9660.ipp | the brake ignores DRV_EN
+REQ-TMC9660-056-a | src/tmc9660.ipp | the brake ignores DRV_EN
 - brake = drv_en_high_;
 + brake = true;
 
-REQ-TMC9660-026-a | src/tmc9660.ipp | parameter mode always reads off
+REQ-TMC9660-057-a | src/tmc9660.ipp | parameter mode always reads off
 - return Result<bool>::Success(mode.value == kSystemOff);
 + return Result<bool>::Success(true);
 
-REQ-TMC9660-027-a | src/tmc9660.ipp | FIRST_CMD is ignored
+REQ-TMC9660-058-a | src/tmc9660.ipp | FIRST_CMD is ignored
 - if (rx_[0] == static_cast<uint8_t>(TmclSpiStatus::FirstCommand)) {
 + if (false) {
 
-REQ-TMC9660-028-a | src/tmc9660.ipp | a lost canary is accepted
+REQ-TMC9660-058-b | src/tmc9660.ipp | a lost canary is accepted
 - if (static_cast<int32_t>(r.value.value) != config_.canary_value) {
 + if (false) {
 
-REQ-TMC9660-029-a | src/tmc9660.ipp | the boot bit and counter are ignored
+REQ-TMC9660-058-c | src/tmc9660.ipp | the boot bit and counter are ignored
 - if (r.boot || (r.counter != reg_counter_)) {
 + if (false) {
 
-REQ-TMC9660-030-a | src/tmc9660.ipp | FAULTN low is ignored
+REQ-TMC9660-058-d | src/tmc9660.ipp | FAULTN low is ignored
 - if (!high) {
 -         markReset();
 + if (false) {
 +         markReset();
 
-REQ-TMC9660-031-a | src/tmc9660.ipp | WATCHDOG_EVENT is ignored
+REQ-TMC9660-058-e | src/tmc9660.ipp | WATCHDOG_EVENT is ignored
 - if (!watchdog_at_start_ && ((static_cast<uint64_t>(r.value) & detail::kWatchdogEvent) != 0U)) {
 + if (false) {
 
-REQ-TMC9660-032-a | src/tmc9660.ipp | a session start is not a reset
+REQ-TMC9660-058-f | src/tmc9660.ipp | a session start is not a reset
 - (status == static_cast<uint8_t>(BlStatus::SessionStart)) ||
 + (false) ||
 
-REQ-TMC9660-033-a | src/tmc9660.ipp | a lost start write is not followed
-- if ((w.error == Error::Nack) || (w.error == Error::UnexpectedReset)) {
-+ if (!w.ok()) {
+REQ-TMC9660-059-a | src/tmc9660.ipp | 0 is never refused
+- (param == Param::IDLE_MOTOR_PWM_BEHAVIOR) && (value == 0) &&
+-       !config_.allow_pwm_in_system_off
++ false
 
-REQ-TMC9660-034-a | src/tmc9660.ipp | ranges are not checked
+REQ-TMC9660-059-b | src/tmc9660.ipp | ranges are not checked
 - valid = valid || ((value >= info.min) && (value <= info.max));
 + valid = true;
 
-REQ-TMC9660-035-a | src/tmc9660.ipp | MOTOR_TYPE changes with the system on
+REQ-TMC9660-060-a | src/tmc9660.ipp | MOTOR_TYPE changes with the system on
 - if (cm.value != kSystemOff) {
 -       return fail(Error::Refused, "tmc9660: MOTOR_TYPE
 + if (false) {
 +       return fail(Error::Refused, "tmc9660: MOTOR_TYPE
 
-REQ-TMC9660-036-a | src/tmc9660.ipp | an unsafe start is written
-- if (config.CheckStart() != Error::Ok) {
-+ if (false) {
-
-REQ-TMC9660-037-a | src/tmc9660.ipp | the LDO changes without the option
-- !options.allow_ldo_change) {
-+ !options.allow_ldo_change && false) {
-
-REQ-TMC9660-038-a | src/tmc9660.ipp | the read-back is not compared
-- return fail(Error::VerifyFailed, "tmc9660: the configuration read back differently");
-+ static_cast<void>(0);
-
-REQ-TMC9660-039-a | src/tmc9660.ipp | OTP is written
-- if ((bank == Bank::Otp) || (bank == Bank::Config)) {
-+ if (false) {
-
-REQ-TMC9660-040-a | src/tmc9660.ipp | Boot with the system on
+REQ-TMC9660-060-b | src/tmc9660.ipp | Boot with the system on
 - if (cm.value != kSystemOff) {
 -     return fail(Error::Refused, "tmc9660: Boot needs
 + if (false) {
 +     return fail(Error::Refused, "tmc9660: Boot needs
 
-REQ-TMC9660-041-a | src/tmc9660.ipp | power down after a failed stop
+REQ-TMC9660-060-c | src/tmc9660.ipp | power down after a failed stop
 - if (const auto off = DisableDrive(); !off.ok()) {
 -     return off;
 -   }
@@ -215,24 +199,40 @@ REQ-TMC9660-041-a | src/tmc9660.ipp | power down after a failed stop
 +   if (!initialized_) {
 +     // The stop met
 
-REQ-TMC9660-042-a | src/tmc9660.ipp | a failed SPI transfer is Ok
+REQ-TMC9660-061-a | src/tmc9660.ipp | an unsafe start is written
+- if (config.CheckStart() != Error::Ok) {
++ if (false) {
+
+REQ-TMC9660-061-b | src/tmc9660.ipp | the LDO changes without the option
+- !options.allow_ldo_change) {
++ !options.allow_ldo_change && false) {
+
+REQ-TMC9660-061-c | src/tmc9660.ipp | the read-back is not compared
+- return fail(Error::VerifyFailed, "tmc9660: the configuration read back differently");
++ static_cast<void>(0);
+
+REQ-TMC9660-062-a | src/tmc9660.ipp | OTP is written
+- if ((bank == Bank::Otp) || (bank == Bank::Config)) {
++ if (false) {
+
+REQ-TMC9660-063-a | src/tmc9660.ipp | a failed SPI transfer is Ok
 - len) ? Error::Ok : Error::Bus;
 + len) ? Error::Ok : Error::Ok;
 
-REQ-TMC9660-043-a | src/tmc9660.ipp | the echoed command is not checked
+REQ-TMC9660-063-b | src/tmc9660.ipp | the echoed command is not checked
 - if (reply.op != c.op) {
 + if (false) {
 
-REQ-TMC9660-044-a | src/tmc9660.ipp | one retry too many
+REQ-TMC9660-063-c | src/tmc9660.ipp | an error status is accepted
+- return ok ? Result<detail::TmclReply>::Success(reply)
++ return (ok || true) ? Result<detail::TmclReply>::Success(reply)
+
+REQ-TMC9660-064-a | src/tmc9660.ipp | one retry too many
 - attempt <= config_.spi_reply_retries; ++attempt) {
 -     const auto rr =
 + attempt <= (config_.spi_reply_retries + 1U); ++attempt) {
 +     const auto rr =
 
-REQ-TMC9660-045-a | src/tmc9660.ipp | the line is not drained
+REQ-TMC9660-064-b | src/tmc9660.ipp | the line is not drained
 - if (uart_dirty_ && !defer_resync_) {
 + if (false) {
-
-REQ-TMC9660-046-a | src/tmc9660.ipp | an error status is accepted
-- return ok ? Result<detail::TmclReply>::Success(reply)
-+ return (ok || true) ? Result<detail::TmclReply>::Success(reply)

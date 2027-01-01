@@ -162,45 +162,46 @@ private:
   void beforeStart() noexcept {
     const int calls = port_.calls;
     Chip chip(port_, config());
-    report(1, port_.calls == calls, kMcu, "the constructor made no port call");
+    report(47, port_.calls == calls, kMcu, "the constructor made no port call");
     tmc9660::Config bad = config();
     bad.boot_timeout_ms = 0U;
     Chip other(port_, bad);
     const bool refused = other.EnsureInitialized().error == Error::InvalidArgument;
-    report(2, refused && (port_.calls == calls), kMcu, "an invalid Config: no port call");
+    report(47, refused && (port_.calls == calls), kMcu, "an invalid Config: no port call");
     const bool none = (chip.EnableDrive(kBrakeMode).error == Error::NotInitialized) &&
                       (chip.GetParam(Param::MOTOR_TYPE).error == Error::NotInitialized) &&
                       (chip.Service().error == Error::NotInitialized);
-    report(3, none && (port_.calls == calls), kMcu, "before the start: NotInitialized, no call");
+    report(47, none && (port_.calls == calls), kMcu, "before the start: NotInitialized, no call");
   }
 
   void wiring() noexcept {
     if (!board_.Ask(BenchStep::DisconnectSdo)) {
-      skip(4, kHw);
+      skip(48, kHw);
       return;
     }
     Chip chip(port_, config());
     const auto dead = chip.EnsureInitialized();
     const bool refused = !dead.ok() && !chip.IsInitialized();
     if (!board_.Ask(BenchStep::ReconnectSdo)) {
-      skip(4, kHw);
+      skip(48, kHw);
       return;
     }
     const bool back = chip.EnsureInitialized().ok();
-    report(4, refused && back, kHw, "no SDO: no start; SDO back: started");
+    report(48, refused && back, kHw, "no SDO: no start; SDO back: started");
   }
 
   bool start() noexcept {
     const int raises = port_.raises;
     const bool started = chip_.EnsureInitialized().ok();
-    report(6, started && (port_.raises == raises) && drvEn(false) && (commutation(chip_) == 0), kHw,
-           "after the start DRV_EN is low and COMMUTATION_MODE is 0");
+    report(49, started && (port_.raises == raises) && drvEn(false) && (commutation(chip_) == 0),
+           kHw, "after the start DRV_EN is low and COMMUTATION_MODE is 0");
     // The other TMCL layout: the chip answers it with an error status, so the start is refused.
     tmc9660::Config other = config();
     other.quirks.tmcl_layout = tmc9660::TmclLayout::TypeHigh;
     Chip wrong(port_, other);
     const Error e = wrong.EnsureInitialized().error;
-    report(5, started && (e == Error::Refused), kMcu, "a layout the chip does not answer: Refused");
+    report(48, started && (e == Error::Refused), kMcu,
+           "a layout the chip does not answer: Refused");
     return started;
   }
 
@@ -208,30 +209,30 @@ private:
     const int transfers = port_.transfers;
     const bool range = (chip_.EnableDrive(0U).error == Error::InvalidArgument) &&
                        (chip_.EnableDrive(255U).error == Error::InvalidArgument);
-    report(8, range && (port_.transfers == transfers), kMcu, "EnableDrive(0 and 255): no frame");
+    report(50, range && (port_.transfers == transfers), kMcu, "EnableDrive(0 and 255): no frame");
     const std::array<tmc9660::TmclInstruction, 1> script{
         {{tmc9660::Tmcl::Sap, 4U, 0U, 3}}}; // SAP COMMUTATION_MODE 3
     const bool only = (chip_.SetParam(Param::COMMUTATION_MODE, 3).error == Error::Refused) &&
                       (chip_.ScriptDownload(script).error == Error::Refused);
-    report(12, only && (port_.transfers == transfers), kMcu,
+    report(52, only && (port_.transfers == transfers), kMcu,
            "SetParam and a script may not leave System off: no frame");
     const bool idle = chip_.SetParam(Param::IDLE_MOTOR_PWM_BEHAVIOR, 0).error == Error::Refused;
-    report(21, idle && (port_.transfers == transfers), kMcu,
+    report(59, idle && (port_.transfers == transfers), kMcu,
            "IDLE_MOTOR_PWM_BEHAVIOR 0 is refused: no frame");
     const bool param = chip_.SetParam(Param::MAX_TORQUE, -1).error == Error::InvalidArgument;
-    report(34, param && (port_.transfers == transfers), kMcu, "MAX_TORQUE -1: no frame");
+    report(59, param && (port_.transfers == transfers), kMcu, "MAX_TORQUE -1: no frame");
     const bool nack = chip_.ReadRawParam(0x0FFFU).error == Error::Nack;
-    report(46, nack && (chip_.GetLastReply().status != 100U), kMcu,
+    report(63, nack && (chip_.GetLastReply().status != 100U), kMcu,
            "a parameter the chip does not have: Nack");
     port_.fail_transfer = port_.transfers;
     const auto lost = chip_.GetParam(Param::MAX_TORQUE);
-    report(42, (lost.error == Error::Bus) && (lost.value == 0), kMcu,
+    report(63, (lost.error == Error::Bus) && (lost.value == 0), kMcu,
            "a failed transfer: Bus and no value");
     // The first transfer of EnableDrive reads a fault word; fail it.
     const int raises = port_.raises;
     port_.fail_transfer = port_.transfers;
     const bool unread = !chip_.EnableDrive(kBrakeMode).ok();
-    report(9, unread && (port_.raises == raises) && drvEn(false), kMcu,
+    report(50, unread && (port_.raises == raises) && drvEn(false), kMcu,
            "a fault word that cannot be read: DRV_EN stays low");
     port_.fail_transfer = -1;
   }
@@ -242,7 +243,7 @@ private:
     const bool enabled = chip_.EnableDrive(kBrakeMode).ok();
     const int frames = port_.transfers - first;
     const int before_raise = port_.transfers_at_raise - first;
-    report(10,
+    report(50,
            enabled && (before_raise > 0) && (before_raise < frames) && drvEn(true) &&
                (commutation(chip_) == kBrakeMode),
            kHw, "flags read, then DRV_EN high, then the commutation mode");
@@ -252,12 +253,12 @@ private:
         brake.ok() && (brake.value == tmc9660::StopMode::ShortBrake) && drvEn(true);
     const int raises = port_.raises;
     const bool stopped = chip_.DisableDrive().ok() && drvEn(false) && (commutation(chip_) == 0);
-    report(18, stopped, kHw, "DisableDrive: DRV_EN low and COMMUTATION_MODE 0");
+    report(54, stopped, kHw, "DisableDrive: DRV_EN low and COMMUTATION_MODE 0");
     const auto off = chip_.IsDriveOff();
-    report(26, running.ok() && !running.value && off.ok() && off.value, kHw,
+    report(57, running.ok() && !running.value && off.ok() && off.value, kHw,
            "IsDriveOff: false while braking, true after the stop");
     const auto coast = chip_.ShortBrake();
-    report(25,
+    report(56,
            braking && coast.ok() && (coast.value == tmc9660::StopMode::Coast) &&
                (port_.raises == (raises)) && drvEn(false),
            kHw, "ShortBrake: brakes with DRV_EN high, coasts with it low");
@@ -265,38 +266,38 @@ private:
     port_.fail_transfer = port_.transfers + before_raise + 1;
     const bool failed = !chip_.EnableDrive(kBrakeMode).ok();
     port_.fail_transfer = -1;
-    report(11, failed && drvEn(false) && (commutation(chip_) == 0), kMcu,
+    report(51, failed && drvEn(false) && (commutation(chip_) == 0), kMcu,
            "a lost commutation write: stopped");
     const bool on = chip_.EnableDrive(kBrakeMode).ok();
     const auto type = chip_.GetParam(Param::MOTOR_TYPE);
     const bool locked = type.ok() &&
                         (chip_.SetParam(Param::MOTOR_TYPE, type.value).error == Error::Refused) &&
                         (chip_.FactoryDefault(false).error == Error::Refused);
-    report(35, on && locked, kHw, "driving: MOTOR_TYPE and FactoryDefault are refused");
+    report(60, on && locked, kHw, "driving: MOTOR_TYPE and FactoryDefault are refused");
     const bool down = chip_.Deinitialize().ok() && drvEn(false) && !chip_.IsInitialized();
     const bool again = chip_.EnsureInitialized().ok() && (commutation(chip_) == 0);
-    report(23, down && again, kHw, "Deinitialize: drive off, driver uninitialised");
+    report(54, down && again, kHw, "Deinitialize: drive off, driver uninitialised");
   }
 
   void faults() noexcept {
     if (!board_.Ask(BenchStep::PullFaultnLow)) {
-      skip(30, kHw);
+      skip(58, kHw);
     } else {
       const Error e = chip_.Service().error;
       const bool released = board_.Ask(BenchStep::ReleaseFaultn);
-      report(30, released && (e == Error::UnexpectedReset) && !chip_.IsInitialized(), kHw,
+      report(58, released && (e == Error::UnexpectedReset) && !chip_.IsInitialized(), kHw,
              "FAULTN low: Service() says UnexpectedReset");
       static_cast<void>(chip_.DisableDrive());
       static_cast<void>(chip_.EnsureInitialized());
     }
     if (!chip_.IsInitialized() || !board_.Ask(BenchStep::PowerCycle)) {
-      skip(27, kHw);
+      skip(58, kHw);
       return;
     }
     const Error seen = chip_.GetParam(Param::MOTOR_TYPE).error;
     const int transfers = port_.transfers;
     const Error after = chip_.SetParam(Param::MAX_TORQUE, 0).error;
-    report(27,
+    report(58,
            (seen == Error::UnexpectedReset) && (after == Error::NotInitialized) &&
                (port_.transfers == transfers),
            kHw, "a power cycle is seen; no write follows");
@@ -312,7 +313,7 @@ private:
     port_.drv_en_low_at_reset = false;
     // The chip restarts in what its OTP names, so the start itself may not succeed.
     static_cast<void>(chip.EnsureInitialized());
-    report(7, port_.drv_en_low_at_reset && drvEn(false), kHw,
+    report(49, port_.drv_en_low_at_reset && drvEn(false), kHw,
            "DRV_EN is low when RSTN is asserted and afterwards");
     static_cast<void>(chip.DisableDrive());
   }

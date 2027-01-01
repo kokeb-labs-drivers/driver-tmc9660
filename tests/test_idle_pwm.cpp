@@ -67,19 +67,19 @@ void NoHookStopNeverOkWithPwm() {
 
 } // namespace
 
-// Verifies: REQ-TMC9660-020
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No DRV_EN hook: the stop switches the PWM off though IDLE_MOTOR_PWM_BEHAVIOR was 0") {
   NoHookStopEstablishesOff<SpiRig>();
   NoHookStopEstablishesOff<UartRig>();
 }
 
-// Verifies: REQ-TMC9660-020
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No DRV_EN hook: a stop is never Ok while the PWM may still be driven, SPI and UART") {
   NoHookStopNeverOkWithPwm<SpiRig>();
   NoHookStopNeverOkWithPwm<UartRig>();
 }
 
-// Verifies: REQ-TMC9660-020
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No DRV_EN hook: a chip that keeps IDLE_MOTOR_PWM_BEHAVIOR at 0 fails the stop") {
   SpiRig r(Phase::Parameter, Cfg());
   RunWithIdleZero(r);
@@ -106,7 +106,7 @@ TEST_CASE("With a DRV_EN hook the pin switches the stage off and the stored para
   CHECK_EQ(r.state.chip.ParamValue(kIdle), 0);
 }
 
-// Verifies: REQ-TMC9660-021
+// Verifies: REQ-TMC9660-059
 TEST_CASE("SetParam(IDLE_MOTOR_PWM_BEHAVIOR, 0) is Refused unless the Config allows it") {
   SpiRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -123,7 +123,7 @@ TEST_CASE("SetParam(IDLE_MOTOR_PWM_BEHAVIOR, 0) is Refused unless the Config all
   CHECK_EQ(q.state.chip.ParamValue(kIdle), 0);
 }
 
-// Verifies: REQ-TMC9660-020
+// Verifies: REQ-TMC9660-055
 TEST_CASE("The stop forces IDLE_MOTOR_PWM_BEHAVIOR to 1 even when the Config allows 0") {
   Config c = Cfg();
   c.allow_pwm_in_system_off = true;
@@ -155,7 +155,7 @@ TEST_CASE("UART: MotorStop after a failed exchange is the first thing sent, the 
   CHECK_EQ(r.state.wire.Pending(), 0U);
 }
 
-// Verifies: REQ-TMC9660-045
+// Verifies: REQ-TMC9660-064
 TEST_CASE("UART: DisableDrive after a failed exchange sends the stop first, parameter mode") {
   UartFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -204,7 +204,7 @@ TEST_CASE("UART: EnsureInitialized keeps the dirty flag and drains before it ide
 
 // --- m12: a single failed write of the register-mode stop is repeated ---------------------------
 
-// Verifies: REQ-TMC9660-019
+// Verifies: REQ-TMC9660-055
 TEST_CASE("Register-mode stop: two lost writes in a row are an error, the next enable is cleared") {
   SpiFullRig s(Phase::Register, Cfg(Mode::Register));
   REQUIRE(s.Start());

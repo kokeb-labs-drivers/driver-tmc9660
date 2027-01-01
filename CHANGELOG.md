@@ -16,6 +16,8 @@ version bump (a minor bump before 1.0).
 
 - Requirements of the safety-relevant behaviour in `docs/requirements.yml` (all proposed), traced to host tests
   (`docs/verification.md`), and a bench test for a real chip (`examples/esp32`, not yet run).
+- The 46 requirements of 0.1.0-rc.5 are merged into 18, one per promise a user relies on: REQ-TMC9660-001 to 046 are no
+  longer used. No behaviour or test changed.
 
 ### Fixed
 

@@ -45,7 +45,7 @@ void StartSweep() {
 
 } // namespace
 
-// Verifies: REQ-TMC9660-033
+// Verifies: REQ-TMC9660-054
 TEST_CASE("A start whose reply is late on UART: the driver follows it, no silent stop") {
   StartSweep<UartRig, true>();
   int k = 0;
@@ -67,13 +67,13 @@ TEST_CASE("A start whose reply is late on UART: the driver follows it, no silent
   CHECK(found);
 }
 
-// Verifies: REQ-TMC9660-033
+// Verifies: REQ-TMC9660-054
 TEST_CASE("A start whose transfer fails on SPI or UART: the driver follows it, no silent stop") {
   StartSweep<SpiRig, false>();
   StartSweep<UartRig, false>();
 }
 
-// Verifies: REQ-TMC9660-033
+// Verifies: REQ-TMC9660-054
 TEST_CASE("Boot-mode word written with START already set: a start, under either reading (A24)") {
   for (const bool on_set : {false, true}) {
     SpiRig r(Phase::Bootloader, ConfigFor(Mode::Bootloader));
@@ -101,7 +101,7 @@ TEST_CASE("Boot-mode word written with START already set: a start, under either 
   }
 }
 
-// Verifies: REQ-TMC9660-022
+// Verifies: REQ-TMC9660-055
 TEST_CASE("No DRV_EN hook, bootloader adopted: the stop checks the bootloader still runs") {
   SpiRig s(Phase::Bootloader, ConfigFor(Mode::Bootloader));
   REQUIRE(s.Start());

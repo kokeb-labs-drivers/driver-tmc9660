@@ -60,21 +60,22 @@ about the chip.
 
 | Requirement | Step | Passes when | Result |
 | --- | --- | --- | --- |
-| [004](verification.md#req-tmc9660-004) | SDO removed, then put back | No start without it; starts with it | not run |
-| [006](verification.md#req-tmc9660-006) | Start | DRV_EN low, `COMMUTATION_MODE` 0 | not run |
-| [007](verification.md#req-tmc9660-007) | Start with a hardware reset, DRV_EN raised beforehand | DRV_EN low when RSTN is asserted and afterwards | not run |
-| [010](verification.md#req-tmc9660-010) | `EnableDrive(1)` | Flags read before DRV_EN rises; mode 1 | not run |
-| [018](verification.md#req-tmc9660-018) | `DisableDrive()` | DRV_EN low, mode 0 | not run |
-| [023](verification.md#req-tmc9660-023) | `Deinitialize()` while enabled | DRV_EN low, driver uninitialised | not run |
-| [025](verification.md#req-tmc9660-025) | `ShortBrake()` enabled and stopped | Brake with DRV_EN high, coast with it low | not run |
-| [026](verification.md#req-tmc9660-026) | `IsDriveOff()` braking and stopped | False, then true | not run |
-| [027](verification.md#req-tmc9660-027) | Power-cycle the chip | `UnexpectedReset`, then no write | not run |
-| [030](verification.md#req-tmc9660-030) | FAULTN to GND | `Service()` returns `UnexpectedReset` | not run |
-| [035](verification.md#req-tmc9660-035) | `SetParam(MOTOR_TYPE)` while enabled | `Refused` | not run |
-| 001, 002, 003, 005, 008, 009, 011, 012, 021, 034, 042, 046 | Driver logic on the target (`mcu`) | As the line says | not run |
+| [048](verification.md#req-tmc9660-048) | SDO removed, then put back | No start without it; starts with it | not run |
+| [049](verification.md#req-tmc9660-049) | Start | DRV_EN low, `COMMUTATION_MODE` 0 | not run |
+| [049](verification.md#req-tmc9660-049) | Start with a hardware reset, DRV_EN raised beforehand | DRV_EN low when RSTN is asserted and afterwards | not run |
+| [050](verification.md#req-tmc9660-050) | `EnableDrive(1)` | Flags read before DRV_EN rises; mode 1 | not run |
+| [054](verification.md#req-tmc9660-054) | `DisableDrive()` | DRV_EN low, mode 0 | not run |
+| [054](verification.md#req-tmc9660-054) | `Deinitialize()` while enabled | DRV_EN low, driver uninitialised | not run |
+| [056](verification.md#req-tmc9660-056) | `ShortBrake()` enabled and stopped | Brake with DRV_EN high, coast with it low | not run |
+| [057](verification.md#req-tmc9660-057) | `IsDriveOff()` braking and stopped | False, then true | not run |
+| [058](verification.md#req-tmc9660-058) | Power-cycle the chip | `UnexpectedReset`, then no write | not run |
+| [058](verification.md#req-tmc9660-058) | FAULTN to GND | `Service()` returns `UnexpectedReset` | not run |
+| [060](verification.md#req-tmc9660-060) | `SetParam(MOTOR_TYPE)` while enabled | `Refused` | not run |
+| 047, 048, 050, 051, 052, 059, 063 | Driver logic on the target (`mcu`) | As the line says | not run |
 
 ## Not covered
 
-Every requirement marked "Not shown on hardware" in [Verification](verification.md) says why. Also not covered: a
+Every requirement marked "Not shown on hardware" in [Verification](verification.md) says why. The others are shown for
+parameter mode over SPI only: their other modes, buses and failures are host tests. Also not covered: a
 motor and a powered bridge, register mode, the bootloader, UART, the chip's own protections, timing on the pins and
 interference. A FAIL is a finding: report it with the log, and do not change a limit to make it pass.

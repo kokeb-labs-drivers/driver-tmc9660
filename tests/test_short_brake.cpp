@@ -26,7 +26,7 @@ Config Cfg(Mode m = Mode::Parameter) {
 
 } // namespace
 
-// Verifies: REQ-TMC9660-025
+// Verifies: REQ-TMC9660-056
 TEST_CASE("ShortBrake with DRV_EN high brakes and leaves the pin alone") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -56,7 +56,7 @@ TEST_CASE("ShortBrake is not refused by a latched GENERAL flag, EnableDrive is")
   CHECK(r.state.chip.DrvEn());
 }
 
-// Verifies: REQ-TMC9660-025
+// Verifies: REQ-TMC9660-056
 TEST_CASE("ShortBrake with a latched gate-driver flag coasts: mode 0, DRV_EN low") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -69,7 +69,7 @@ TEST_CASE("ShortBrake with a latched gate-driver flag coasts: mode 0, DRV_EN low
   CHECK(!r.state.chip.DrvEn());
 }
 
-// Verifies: REQ-TMC9660-025
+// Verifies: REQ-TMC9660-056
 TEST_CASE("ShortBrake with DRV_EN low never raises it and reports coast") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -90,7 +90,7 @@ TEST_CASE("ShortBrake with DRV_EN low never raises it and reports coast") {
   CHECK_EQ(r.state.chip.energise_without_drv_en, 0);
 }
 
-// Verifies: REQ-TMC9660-025
+// Verifies: REQ-TMC9660-056
 TEST_CASE("After a restart with a hardware reset, DRV_EN is known low: ShortBrake coasts") {
   Config cfg = Cfg();
   cfg.hardware_reset = true;
@@ -116,7 +116,7 @@ TEST_CASE("ShortBrake on a port without a DRV_EN hook brakes (the pin is wired h
   CHECK_EQ(r.state.chip.ParamValue(kCommutationMode), 1);
 }
 
-// Verifies: REQ-TMC9660-025
+// Verifies: REQ-TMC9660-056
 TEST_CASE("ShortBrake: a lost write is followed by the full stop; other modes send nothing") {
   UartFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -126,7 +126,7 @@ TEST_CASE("ShortBrake: a lost write is followed by the full stop; other modes se
   CHECK(!r.state.chip.DrvEn());    // and the pin is down
 }
 
-// Verifies: REQ-TMC9660-025
+// Verifies: REQ-TMC9660-056
 TEST_CASE("ShortBrake outside parameter mode coasts: a stop is never refused") {
   SpiFullRig reg(Phase::Register, Cfg(Mode::Register));
   REQUIRE(reg.Start());
@@ -150,7 +150,7 @@ TEST_CASE("ShortBrake outside parameter mode coasts: a stop is never refused") {
   CHECK_EQ(lost.state.chip.ParamValue(kCommutationMode), 0);
 }
 
-// Verifies: REQ-TMC9660-026
+// Verifies: REQ-TMC9660-057
 TEST_CASE("IsDriveOff in parameter mode reads COMMUTATION_MODE") {
   SpiFullRig r(Phase::Parameter, Cfg());
   REQUIRE(r.Start());
@@ -164,7 +164,7 @@ TEST_CASE("IsDriveOff in parameter mode reads COMMUTATION_MODE") {
   CHECK(!r.drv.IsDriveOff().ok()); // a reset is an error, never "off"
 }
 
-// Verifies: REQ-TMC9660-026
+// Verifies: REQ-TMC9660-057
 TEST_CASE("IsDriveOff in register mode proves both energising registers clear") {
   SpiFullRig r(Phase::Register, Cfg(Mode::Register));
   REQUIRE(r.Start());
@@ -181,7 +181,7 @@ TEST_CASE("IsDriveOff in register mode proves both energising registers clear") 
   CHECK(!r.drv.IsDriveOff().ok());
 }
 
-// Verifies: REQ-TMC9660-026
+// Verifies: REQ-TMC9660-057
 TEST_CASE("IsDriveOff needs an initialised driver in both modes") {
   SpiFullRig p(Phase::Parameter, Cfg());
   CHECK_EQ(p.drv.IsDriveOff().error, Error::NotInitialized);
@@ -195,7 +195,7 @@ TEST_CASE("IsDriveOff in the bootloader is WrongMode") {
   CHECK_EQ(r.drv.IsDriveOff().error, Error::WrongMode);
 }
 
-// Verifies: REQ-TMC9660-004
+// Verifies: REQ-TMC9660-048
 TEST_CASE("A floating identity is NoDevice, another part's identity is DeviceIdMismatch") {
   for (const uint32_t id : {0x0U, 0xFFFF'FFFFU}) {
     SpiRig bl(Phase::Bootloader, Cfg(Mode::Bootloader));
