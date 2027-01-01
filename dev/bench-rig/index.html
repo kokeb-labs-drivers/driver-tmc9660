@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1260,7 +1260,7 @@ has not been run on hardware yet</strong>, and the driver stays at level H0 unti
 <p><strong>Do not connect a motor, and leave the bridge supply off</strong> or current-limited. The only mode the test enables is the
 low-side brake (<code>COMMUTATION_MODE</code> 1).</p>
 <h2 id="wiring">Wiring<a class="headerlink" href="#wiring" title="Permanent link">&para;</a></h2>
-<p>The wiring of <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/blob/b5b86ef71b184b922f5cc28b351fade8d4dbf539/examples/esp32/README.md"><code>examples/esp32</code></a> (SCK, SDI, SDO, CSN, RSTN, DRV_EN, FAULTN), and one more
+<p>The wiring of <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/blob/027b56d7cca8cb73a15eafbcb574dcce2a38d399/examples/esp32/README.md"><code>examples/esp32</code></a> (SCK, SDI, SDO, CSN, RSTN, DRV_EN, FAULTN), and one more
 wire:</p>
 <table>
 <thead>
@@ -1288,7 +1288,7 @@ evidence.</p>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>./scripts/build_app.sh<span class="w"> </span>tmc9660_bench_test<span class="w"> </span>Release
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>./scripts/flash_app.sh<span class="w"> </span>flash_monitor<span class="w"> </span>tmc9660_bench_test<span class="w"> </span>Release<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>bench.log<span class="w">    </span><span class="c1"># keep the whole file</span>
 </span></code></pre></div>
-<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/blob/b5b86ef71b184b922f5cc28b351fade8d4dbf539/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
+<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-tmc9660/blob/027b56d7cca8cb73a15eafbcb574dcce2a38d399/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
 <code>tmc9660_bench_test_check</code> runs the same steps against the chip model: a good chip passes all of them; DRV_EN stuck
 high, an SDO that was not removed, a FAULTN that was not pulled and a chip that was not power-cycled each fail theirs.</p>
 <h2 id="steps-and-results">Steps and results<a class="headerlink" href="#steps-and-results" title="Permanent link">&para;</a></h2>
@@ -1308,73 +1308,73 @@ about the chip.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="../verification/#req-tmc9660-004">004</a></td>
+<td><a href="../verification/#req-tmc9660-048">048</a></td>
 <td>SDO removed, then put back</td>
 <td>No start without it; starts with it</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-006">006</a></td>
+<td><a href="../verification/#req-tmc9660-049">049</a></td>
 <td>Start</td>
 <td>DRV_EN low, <code>COMMUTATION_MODE</code> 0</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-007">007</a></td>
+<td><a href="../verification/#req-tmc9660-049">049</a></td>
 <td>Start with a hardware reset, DRV_EN raised beforehand</td>
 <td>DRV_EN low when RSTN is asserted and afterwards</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-010">010</a></td>
+<td><a href="../verification/#req-tmc9660-050">050</a></td>
 <td><code>EnableDrive(1)</code></td>
 <td>Flags read before DRV_EN rises; mode 1</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-018">018</a></td>
+<td><a href="../verification/#req-tmc9660-054">054</a></td>
 <td><code>DisableDrive()</code></td>
 <td>DRV_EN low, mode 0</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-023">023</a></td>
+<td><a href="../verification/#req-tmc9660-054">054</a></td>
 <td><code>Deinitialize()</code> while enabled</td>
 <td>DRV_EN low, driver uninitialised</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-025">025</a></td>
+<td><a href="../verification/#req-tmc9660-056">056</a></td>
 <td><code>ShortBrake()</code> enabled and stopped</td>
 <td>Brake with DRV_EN high, coast with it low</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-026">026</a></td>
+<td><a href="../verification/#req-tmc9660-057">057</a></td>
 <td><code>IsDriveOff()</code> braking and stopped</td>
 <td>False, then true</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-027">027</a></td>
+<td><a href="../verification/#req-tmc9660-058">058</a></td>
 <td>Power-cycle the chip</td>
 <td><code>UnexpectedReset</code>, then no write</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-030">030</a></td>
+<td><a href="../verification/#req-tmc9660-058">058</a></td>
 <td>FAULTN to GND</td>
 <td><code>Service()</code> returns <code>UnexpectedReset</code></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-tmc9660-035">035</a></td>
+<td><a href="../verification/#req-tmc9660-060">060</a></td>
 <td><code>SetParam(MOTOR_TYPE)</code> while enabled</td>
 <td><code>Refused</code></td>
 <td>not run</td>
 </tr>
 <tr>
-<td>001, 002, 003, 005, 008, 009, 011, 012, 021, 034, 042, 046</td>
+<td>047, 048, 050, 051, 052, 059, 063</td>
 <td>Driver logic on the target (<code>mcu</code>)</td>
 <td>As the line says</td>
 <td>not run</td>
@@ -1382,7 +1382,8 @@ about the chip.</p>
 </tbody>
 </table>
 <h2 id="not-covered">Not covered<a class="headerlink" href="#not-covered" title="Permanent link">&para;</a></h2>
-<p>Every requirement marked "Not shown on hardware" in <a href="../verification/">Verification</a> says why. Also not covered: a
+<p>Every requirement marked "Not shown on hardware" in <a href="../verification/">Verification</a> says why. The others are shown for
+parameter mode over SPI only: their other modes, buses and failures are host tests. Also not covered: a
 motor and a powered bridge, register mode, the bootloader, UART, the chip's own protections, timing on the pins and
 interference. A FAIL is a finding: report it with the log, and do not change a limit to make it pass.</p>
 

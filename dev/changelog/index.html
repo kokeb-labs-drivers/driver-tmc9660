@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1252,6 +1252,8 @@ affected API.</p>
 <ul>
 <li>Requirements of the safety-relevant behaviour in <code>docs/requirements.yml</code> (all proposed), traced to host tests
   (<code>docs/verification.md</code>), and a bench test for a real chip (<code>examples/esp32</code>, not yet run).</li>
+<li>The 46 requirements of 0.1.0-rc.5 are merged into 18, one per promise a user relies on: REQ-TMC9660-001 to 046 are no
+  longer used. No behaviour or test changed.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
